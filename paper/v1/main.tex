@@ -1,0 +1,626 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,booktabs,microtype}
+\usepackage{xcolor}
+\usepackage[margin=0.97in,headheight=14pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{163B55}
+\definecolor{sea}{HTML}{00675D}
+\definecolor{rust}{HTML}{993D14}
+\definecolor{pale}{HTML}{EBF4F3}
+\hypersetup{pdftitle={Choosing decoded values for softmax attention},pdfauthor={David LaPierre},pdfsubject={Approximation algorithms and complexity},
+ colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea}
+\makeatletter
+\def\ps@articlehead{%
+ \def\@oddhead{\color{ink}\small\itshape Choosing decoded values\hfil\normalfont\small David LaPierre}%
+ \let\@evenhead\@oddhead
+ \def\@oddfoot{\hfil\small\thepage\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{articlehead}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\title{\vspace{-1.7em}\color{ink}Choosing decoded values\\for softmax attention}
+\author{David LaPierre\\[-2pt]\small ORCID \href{https://orcid.org/0009-0008-7307-922X}{0009-0008-7307-922X}}
+\date{\normalsize 28 December 2026\enspace\textperiodcentered\enspace\href{https://github.com/Hatsuwr/softmax-value-selection/releases/tag/v1.0.0}{Code and selected Lean proofs}\enspace\textperiodcentered\enspace\href{https://github.com/Hatsuwr/approximation-and-recovery}{Series overview}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given original and stored keys, which decoded values approximate softmax attention uniformly over a query ball? With all nonempty masks and arbitrary shared row biases, continuous calibration is a second-order cone program. We characterize when it strictly improves the worst error. With rational pair odds, scalar lists or two vector choices per row reduce to 2-SAT. Three vector choices suffice for NP-completeness. At zero bias with only the full mask visible, a common list of two vectors with two value coordinates can give NP-completeness in one key dimension. For scalar rounding to zero or one, keep the keys unchanged, use zero bias and allow only the full mask. Exact agreement is easy to test, but with growing precision even polynomial-factor approximation is NP-hard. In this same setting, for fixed finite rational alphabets and fixed positive query and key norm bounds, we obtain sharp worst-case approximation factors of order $\sqrt b$ for assignments and $b^{1/4}$ for two-sided estimates, assuming $\mathrm P\ne\mathrm{NP}$. Here $b$ counts groups of identical keys whose original values have nonintegral sum.
+\end{abstract}
+
+\section{One choice for every query}
+
+A stored value affects every attention call that uses its row. The nearest choice in each row can be poor for the final output because errors in different rows can cancel. Whether we can rely on cancellation depends both on which rows a query can see and on how much their relative weights can vary.
+
+Fix original keys $k_i$ and decoded keys $\widehat k_i$ in $\R^d$, and original values $v_i$ with one or more real coordinates. We choose the decoded values $x_i$ once for the whole bank. A call specifies a query $y$ with $\norm y\le Q$, a nonempty mask $I$ of visible rows and finite real biases $b_i$ shared by both evaluations. Absorb any positive inverse temperature into the keys or query, so $\beta=1$. The outputs are
+\[
+ F=\frac{\sum_{i\in I}e^{y^\top k_i+b_i}v_i}{\sum_{i\in I}e^{y^\top k_i+b_i}},
+ \qquad
+ \widehat F=\frac{\sum_{i\in I}e^{y^\top\widehat k_i+b_i}x_i}{\sum_{i\in I}e^{y^\top\widehat k_i+b_i}}.
+\]
+All vector norms on keys and queries are Euclidean. We also write $q$ for the query in Section~\ref{sec:fixed}. Write $E_i=\widehat k_i-k_i$. We use exact real arithmetic for both attention maps.
+
+\paragraph{What is optimized.}
+In each value coordinate, fix an interval containing all source values. Use the same interval for every mask and every candidate assignment. For a positive width, subtract the lower endpoint and divide by the width in both banks. A zero-width interval requires exact reproduction. In particular, a prescribed interval $[0,1]$ stays fixed even when all source values are $1/2$. For each assignment the loss is the supremum over allowed calls of the largest absolute coordinate difference in these units. Write $E_Q$ for the infimum over assignments at radius $Q$. In the decision problem we ask whether a single assignment works at tolerance $\tau\ge0$, with equality allowed.
+
+\paragraph{Changing only the visible rows.}
+Take $n$ identical keys, unchanged in storage, zero biases and scalar values $v_i\in[0,1]$ with decoded choices $\{0,1\}$. Write $S_j=\sum_{i\le j}v_i$ and let $D(t)$ be distance to the integers. The optimal worst errors for three families of masks are
+\[
+\begin{array}{ccc}
+ \text{full set only}&\text{all nonempty prefixes}&\text{all nonempty subsets}\\[2pt]
+ D(S_n)/n & \max_{1\le j\le n}D(S_j)/j & \max_i D(v_i).
+\end{array}
+\]
+Indeed, each visible average of bits has integer numerator. Rounding $S_j$ to $T_j=\lfloor S_j+1/2\rfloor$ gives increments $T_j-T_{j-1}$ in $\{0,1\}$, with $T_0=0$. These bits attain all prefix lower bounds simultaneously, including the full set. For arbitrary subsets, singleton masks force the last bound and rounding each value separately attains it. For $(0,1/4,3/4,1)$ the three optima are $0,1/8,1/4$, all attained by $(0,0,1,1)$.
+
+\paragraph{Two ways the constraints arise.}
+In Sections~\ref{sec:pairs} and~\ref{sec:words} the key step is to detect a conflict between two rows. We first allow all masks and arbitrary shared biases. Later we construct banks in which a single query can expose a conflict even under a fixed visibility rule. In Sections~\ref{sec:balance}--\ref{sec:fixed}, the full bank is always visible and all biases vanish. We exploit cancellation across the entire bank, starting with two coupled coordinates and ending with the role of precision in scalar rounding.
+
+\paragraph{Related work.}
+Our starting point is a test for supplied keys and values \cite[\emph{Signed pair test}]{lpCache}. We give the derivation needed here in Section~\ref{sec:pairs}. The retained-state certificate of \cite{retained} guides the choice of value precision for individual queries. Bias correction of quantized logits \cite{tuncer} changes the scores. We choose the values while holding both sets of keys fixed. Geh et al.\ \cite[Problem 1 and Theorem 1]{geh} study the hardness of choosing a token subset for a given query. We keep every token and choose one word per row for the entire query ball. Ganian, Sommer and Sorge \cite{qnn} prove binary hardness for training quantized ReLU networks. Our input family is fixed before the values are chosen.
+
+\section{Pair constraints and continuous calibration}\label{sec:pairs}
+
+Require the bound for all $\norm y\le Q$, all nonempty masks and every finite shared bias vector. The biases of distinct rows may differ. A guarantee for just the full mask gives the same worst error under this bias rule. For each allowed call on a submask, leave the visible biases fixed and send all others to $-\infty$ in both evaluations. Both full-mask means converge to their respective submask means. Inclusion gives the reverse inequality.
+
+\subsection{The two-row criterion}
+In a single coordinate order a pair so that $v_h\ge v_l$. Write
+\[
+ A=v_h-v_l,\qquad B=x_h-x_l,\qquad b=v_l-x_l,\qquad
+ G=G_{hl}= e^{Q\norm{E_h-E_l}}.
+\]
+The ratio of the original high-to-low odds to the decoded odds lies in \([1/G,G]\). In a relaxation let the decoded mass \(t\) on \(h\) vary freely. For fixed \(t\), the largest original minus decoded output is
+\[
+                  b+\frac{AGt}{1+(G-1)t}-Bt .
+\]
+
+\begin{proposition}[Signed pair test]\label{prop:signed}
+For a tolerance \(\tau\), set \(c=\tau-b,\ c_1=c-A+B,\ M=c+B-G(A-c)\). The last expression is at most \(\tau\) for every \(0\le t\le1\) if and only if
+\begin{equation}\label{eq:signed}
+ c,c_1\ge0\quad\text{and}\quad
+             (M\ge0\ \text{or}\ M^2\le4cGc_1).
+\end{equation}
+Testing all pairs and singleton endpoints, then complementing both sets of values and reordering for the reverse sign, suffices for the actual absolute error bound on all masks in the bank.
+With the exact $G_{hl}$ these conditions are necessary as well.
+\end{proposition}
+\begin{proof}
+Multiply by the positive denominator to get
+\(c(1-t)^2+Mt(1-t)+Gc_1t^2\ge0\).
+At the endpoints this requires the two nonnegative coefficients. In the interior divide by \((1-t)^2\) and use \(t/(1-t)\ge0\) to obtain \eqref{eq:signed}, including zero coefficients.
+
+For a fixed query let $p_i$ be the decoded probabilities and $w_i=e^{-y^\top E_i}$ the factors tilting them to the original probabilities upon normalization. Fix the decoded mean $\sum_i p_ix_i$. Over the resulting slice of the probability simplex the original mean $\sum_i p_iw_iv_i/\sum_i p_iw_i$ lies between its endpoint values on each segment. Its maximum therefore occurs at a vertex, supported on at most two rows by the two equalities. Each such pair has tilt ratio in $[1/G,G]$, so the pair and singleton bounds suffice. Complementing reverses the error.
+
+To see necessity, choose the two-row mask and maximize $y^\top(E_l-E_h)$ over the query ball. This gives the tilt $G_{hl}$ even when the two errors coincide. The difference of the row biases can now set the decoded mass to any interior $t$ without changing the tilt. The singleton masks give the endpoints.
+\end{proof}
+
+\subsection{Optimal decoded values when the biases can vary}\label{sec:calibrate}
+
+For a pair of rows one can describe the optimal decoded values exactly. For a larger bank these pairwise choices can conflict.
+
+\begin{proposition}[Calibration with fixed keys]\label{prop:calibrate}
+With $G=G_{hl}$ the two signed tests in Proposition~\ref{prop:signed} and the singleton tests are necessary and sufficient for the error bound under the mask and bias rules of this section. Minimizing the worst error over real decoded values is a second-order cone program with a quadratic number of pair constraints per coordinate. For two rows, writing $d=\log G$ and $A=v_h-v_l\ge0$, its value is
+\[
+               \frac A2\tanh(d/2).
+\]
+Keep the value midpoint and multiply the original gap by $4G/(G+1)^2$. Leaving both values unchanged gives worst error $A\tanh(d/4)$.
+\end{proposition}
+\begin{proof}
+For each sign, order by the signed original values. The coefficients $c,c_1,M$ are affine in the decoded values and $\tau$. The condition in \eqref{eq:signed} is exactly
+\[
+ c,c_1\ge0,\qquad s\ge0,\qquad s\ge-M,\qquad
+ s^2\le4cGc_1
+\]
+for an auxiliary scalar $s$. The last inequality is a rotated cone constraint. Include $|v_i-x_i|\le\tau$ for every row and minimize $\tau\ge0$. These endpoint constraints bound all decoded values on a finite sublevel set, and the smallest feasible $s$ is $\max(0,-M)$, so a minimum exists. Linear constraints on the values may also be imposed.
+
+For a pair the extreme true masses at decoded mass $t$ are $f(t)=Gt/(1+(G-1)t)$ and $1-f(1-t)$. At $t=1/2$ their half separation times $A$ forces the claimed value. The proposed decoded mean is the line through the value midpoint at $1/2$ with slope $Af'(1/2)$. The upper true mean is concave, so its tangent there bounds the difference from that line by the claimed error. Reflection handles the lower mean. With unchanged values maximize $A(f(t)-t)$ at $t=1/(1+\sqrt G)$. These arguments include $G=1$ and $A=0$.
+\end{proof}
+
+The conclusion concerns continuous value choices for fixed key errors. A finite codebook can destroy feasibility. Section~\ref{sec:words} treats the choice of actual decoded words.
+
+\begin{theorem}[Strict improvement by calibration]\label{thm:critical}
+Keep the fixed keys, all nonempty masks, norm ball and arbitrary shared row biases of Proposition~\ref{prop:calibrate}. Consider one coordinate and allow real decoded values. For every pair with $v_l<v_h$ put $A=v_h-v_l$ and $d=Q\norm{E_h-E_l}$. Define
+\[
+       L=\max_{l,h}\frac A2\tanh(d/2),\qquad
+       U=\max_{l,h} A\tanh(d/4),\qquad
+       D=\max_{i,j}Q\norm{E_i-E_j},
+\]
+taking empty maxima as zero. Let $V$ be the optimized error. Then
+\[
+              L\le V\le U\le (1+\tanh^2(D/4))L .
+\]
+Here $L$ allows separate calibrations on each pair and $U$ is the unchanged error.
+
+Suppose $U>0$. Orient each pair attaining $U$ from its low to its high endpoint. Then $V=U$ if and only if some vertex has both an incoming and an outgoing edge. If $U=0$, unchanged values already give zero error. The factor in the last inequality is sharp for every $D>0$.
+\end{theorem}
+\begin{proof}
+The first two inequalities follow by restricting to individual pairs and by keeping all values fixed. The last follows from $\tanh(2x)=2\tanh(x)/(1+\tanh^2(x))$ applied to each pair.
+For an edge attaining $U>0$ let $t=1/(1+e^{d/2})<1/2$. With unchanged values the two signed errors attain their unique maxima at decoded high masses $t$ and $1-t$. Write $b_i=x_i-v_i$. Any strict improvement must satisfy
+\[
+            (1-t)b_l+t b_h>0,\qquad
+             t b_l+(1-t)b_h<0 .
+\]
+Subtracting gives $b_l>b_h$, whence $b_l>0>b_h$. A vertex in both roles makes this impossible.
+
+Conversely, if those roles are disjoint, raise every critical low by $\eta>0$ and lower every critical high by $\eta$, leaving other values fixed. For each critical pair the change in each signed error divided by $\eta$ is strictly negative near its maximizing mass. Outside these neighborhoods there is uniform slack by compactness of the mass interval. All noncritical pairs and singleton tests also have strict slack. Since the bank is finite, a sufficiently small common $\eta$ works for every test. If the original values are in $[0,1]$, the perturbation can also remain in that interval. Proposition~\ref{prop:signed} now gives a strict improvement on the whole bank.
+
+\paragraph{Sharpness with three rows.}
+Take $Q=1$, values $(0,1/2,1)$ and scalar key errors $(0,D,0)$ with $D>0$. The two adjacent edges attain $U$ and the end pair has zero tilt. The middle row has both roles. Hence $V=U$ and $V/L=1+\tanh^2(D/4)$. For $D=\log 9$, each adjacent pair separately reaches $1/5$, while the bank optimum is $1/4$. \end{proof}
+
+This example uses continuous calibration. A prescribed bias pattern or a fixed codebook changes the feasible tests or choices.
+
+\section{Choosing the decoded words from finite lists}\label{sec:words}
+We first keep the fixed keys, all nonempty masks, full query ball and arbitrary shared finite row biases of the calibration problem. We then treat the full mask alone and masks of prescribed size at zero biases. The norm of the error here is the maximum over normalized value coordinates. Each row has its own explicit nonempty list of allowed decoded words. The decision problem asks whether one can choose a word per row meeting a given tolerance on every allowed call.
+
+For bit complexity take rational original values, decoded words, tolerance and pair odds $G_{ij}\ge1$ as data. The decision predicate on these tables is the signed pair and singleton test. When the odds are the exact key odds this is precisely robust calibration. The algorithm need not decide whether an input table is realizable. The hard instances below are all realizable. This convention avoids any assumption about exact comparison of general exponential expressions.
+
+\begin{theorem}[Finite-list calibration]\label{thm:finite}
+For scalar lists of sizes $m_i$ the decision problem reduces to 2-SAT using $O(n\sum_i m_i)$ signed comparisons after sorting the lists of the $n$ rows. With vector words and at most two choices per row the problem also reduces to 2-SAT. With at most three choices per row it is NP-complete even with six value coordinates, a fixed pool of thirteen words, tolerance $7/20$ and pair odds in $\{3,8,9\}$. In this last assertion the allowed sublists depend on the row and the key dimension may grow.
+\end{theorem}
+\begin{proof}
+\emph{Ordered scalar lists.}
+For one coordinate sort row $i$'s list of length $m_i$ in increasing order. At each fixed decoded mass the true mean minus the decoded mean is nonincreasing in both chosen values. Maximizing over masses and allowable tilts preserves this monotonicity. The opposite sign is nondecreasing. Hence failure for the first sign forbids a lower rectangle of index pairs and failure for the second forbids an upper rectangle.
+
+Use the standard order encoding of finite domains described by Petke and Jeavons \cite{order}. With chosen index $I_i$ use Boolean variables $X_{ia}=[I_i\ge a]$, constants $X_{i1}=1$, $X_{i,m_i+1}=0$ and chain implications $X_{i,a+1}\Rightarrow X_{ia}$. A lower rectangle ending at $(a,b)$ and an upper rectangle starting at $(a,b)$ respectively give the clauses
+\[
+       X_{i,a+1}\lor X_{j,b+1},\qquad
+       \neg X_{ia}\lor\neg X_{jb}.
+\]
+Use unary exclusions for singleton failures, splitting into the two monotone signs. Each boundary can be traced with two pointers. For instance, as the first index increases the last forbidden second index for a lower rectangle only decreases. Each pair takes $O(m_i+m_j)$ signed comparisons, giving $O(n\sum_i m_i)$ in total for $n$ rows after sorting. The resulting 2-SAT instance decides feasibility in polynomial time \cite{apt} and supplies choices when feasible. Cartesian products of scalar lists can be handled coordinate by coordinate.
+
+\paragraph{Coupled words.}
+Two vector choices per row still give 2-SAT, regardless of coordinate ordering. Use a Boolean per row and exclude each incompatible pair of choices by one clause, with unit clauses for singleton failures. With three choices per row, membership in NP follows by checking a guessed list of indices with the rational squared inequalities of Proposition~\ref{prop:signed}.
+
+\paragraph{Realizing the conflicts with six value coordinates.}
+We implement the clause witness reduction of Marx \cite[Lemma 4.2]{marx} using the signed inequalities. Start from 3-SAT with nonempty clauses of size at most three. Assign distinct slots from $\{1,2,3\}$ within each clause and make a separate variable for each occurrence, carrying its slot. Following Tovey \cite[Theorem 2.1]{tovey}, tie copies of a repeated variable in a cycle of implications. If two successive copies have the same slot, subdivide the implication with one fresh variable of another slot. Written as binary clauses these implications use distinct slots within each clause. The directed cycle forces equality, and every variable occurs at most three times. The size increase is linear.
+
+Use a coordinate for each slot and sign. Let $s=11/100$. Variable rows have original value zero in every coordinate. A truth choice adds $s$ in just the coordinate of that variable's false signed slot. Include one unchanged all-ones dummy. These rows form group $L$. Clause rows form $R$, each originally constant $1/2$. A clause chooses one of its literals and adds $s$ in that literal's coordinate. All six original ranges are $[0,1]$, and only $6+1+6$ distinct decoded words are available in total.
+
+Use odds $3$ within $L$, $9$ within $R$, $9$ across incidences and $8$ across other pairs. On ties the error is at most $s$. On unequal original values the forward error can only decrease from its unchanged maximum. For the reverse sign the following rows give the coefficients $(c,M,c_1)$ scaled by $100$, after complementing and reordering. Low and high refer to the original ordering. Extra upward shifts only increase this reverse error.
+\[
+\begin{array}{cccrrrr}
+ \text{gap}&G&\text{shifted rows}&100c&100M&100c_1&10^4(4Gcc_1-M^2)\\ \hline
+ 1&3&\text{low}&35&-71&24&5039\\
+ 1/2&8&\text{both}&24&-134&24&476\\
+ 1/2&9&\text{low}&35&-61&24&26519\\
+ 1/2&9&\text{high}&24&-149&35&8039\\
+ 1/2&9&\text{both}&24&-160&24&-4864
+\end{array}
+\]
+Thus only simultaneous shifts on an incidence fail, with error $1/4+s=0.36$. Distinct slots within the clause make this exactly the event that its chosen witness is false. The choices pass precisely for satisfiable instances.
+
+\paragraph{One bank realizing the entire odds table.}
+Take original keys zero, $Q=\log 9$, $a=1/(2\sqrt2)$, $x=\log8/\log9$ and $c_*=(1-x^2)/(2a)$. Give $L$ distinct coordinate vectors scaled by $a$. On these axes give $R$ the rows of $-c_*H$, where $H$ is the clause incidence matrix including a zero dummy column. Complete their Gram matrix on fresh axes to
+\[
+           I/2+(x^2-a^2-1/2)\mathbf{1}\mathbf{1}^* .
+\]
+Indeed $x>15/16$ by $8^{16}>9^{15}$. Row and column sums of $H$ are at most three, so $c_*^2\|H\|_2^2\le9c_*^2<18(31/256)^2<1/2$ for the operator norm. Subtracting $c_*^2HH^*$ leaves a positive definite matrix. The resulting distances within $L,R$ are $1/2,1$, respectively. Across groups the squared distance is $x^2+2a c_*H_{ji}$ as required. This proves realizability simultaneously for all pairs.
+\end{proof}
+The reduction uses a different query and bias choice when testing each pair if needed. They all belong to the same allowed family. The next two constructions treat rational key inputs directly. The second also removes the need to choose biases or isolate a two-row mask.
+
+\subsection{A fixed key dimension with rational coordinates}
+There is a complementary NP-completeness result in which the key and value dimensions are both six. Keep the same all-mask, arbitrary shared-bias guarantee, the thirteen words, row-dependent sublists of size at most three, upward shift $11/100$, and tolerance $7/20$. Here the input gives rational key errors and the radius is the fixed constant
+\[
+                         Q=2\log(37/13).
+\]
+The pair odds need not belong to $\{3,8,9\}$. True keys may all be zero.
+
+Use the variable, clause and unchanged dummy row types above. Write $d$ for the Euclidean distance between the two key errors on a pair. Impose $d^2\le1/9$ from the dummy to variables and $d^2\le26/25$ on variable--clause and dummy--clause pairs. Reject malformed data or violations of these rational caps. No other distances need testing.
+
+For a half-unit original gap these bounds imply $G=\exp(Qd)<9$, since $d\le51/50$ and $37^{51}<3^{50}13^{51}$. For the unit gap $G<3$. Ties cost at most $11/100$. Thus the preceding coefficient table and monotonicity show that all cases pass except possibly two simultaneous shifts in the same coordinate on a variable--clause pair. There the largest reverse error is exactly
+\[
+        \frac{11}{100}+\frac12\tanh(Qd/4).
+\]
+The first term is a translation of the decoded mean, and the second is the unchanged pair maximum. At $d=1$ the hyperbolic tangent equals $12/25$, so failure occurs exactly at $d^2>1$. Equality passes. A guessed selection can therefore be checked in polynomial time by rational arithmetic.
+
+\emph{Three planes for the slots.}
+Use the same clause transformation with distinct slots and index the resulting variables from $1$ to $n$. Set
+\[
+    u_i=\left(\frac{1-t_i^2}{1+t_i^2},\frac{2t_i}{1+t_i^2}\right),
+    \quad t_i=i/n\quad(0\le i\le n),\qquad
+    b=\frac49+\frac1{100n^2}.
+\]
+In three mutually orthogonal coordinate planes, give variable $i$ error $u_i/3$ in its own slot and zero elsewhere. The dummy error is zero. In each plane a clause has error $-b u_j$ for its variable $j$ there, using $j=0$ for an absent slot. Dummy distances squared are $1/9$ and $3b^2$, within the required caps.
+
+For variable $i$ and the index $j$ used by the clause in its plane,
+\[
+ d^2=D^2-\tfrac{2b}{3}(1-u_i^\top u_j),\qquad
+ D^2=\tfrac19+3b^2+\tfrac{2b}3,\qquad
+ \frac1{30n^2}\le D^2-1<\frac{0.034}{n^2}.
+\]
+At distinct indices $1-u_i^\top u_j=2(t_i-t_j)^2/((1+t_i^2)(1+t_j^2))\ge1/(2n^2)$. Thus precisely the incidences have $d^2>1$, with inverse-polynomial separation on both sides. All coordinates have polynomial bit length. A clause can choose a passing witness exactly when it is satisfied. This proves hardness in the stated restricted language without requiring a test for general exponential inequalities.
+
+\subsection{One fixed mask with no biases}
+The six-dimensional hardness persists when every bias is zero and only the full mask is used. We keep the fixed radius, word types, tolerance and rational distance caps of the preceding construction. The following additional restrictions on the two rational key banks define the input class. They let us check both the input and a proposed solution by rational arithmetic.
+
+Write $T$ for the total number of rows and $W_i=(k_i+\widehat k_i)/2$ for the midpoint keys. Require $\|E_i\|\le1$. For each variable--clause pair $i,j$ with $d=\|E_j-E_i\|>1$, put $v=E_j-E_i$ and require
+\[
+ d^2\ge1+\frac1{30T^2},\qquad
+ v^\top W_i=v^\top W_j,\qquad
+ v^\top(W_i-W_l)\ge100T\quad(l\ne i,j).
+\]
+Reject inputs outside the class. A selection is feasible exactly when no such pair shifts the same coordinate on both rows.
+
+Indeed, in the absence of a conflict the preceding pair tests guarantee accuracy even with arbitrary shared biases and masks. Otherwise use $y=Qv/d$ at a conflicting pair. On this pair alone the original and decoded log odds of $j$ against $i$ are $-Qd/2$ and $Qd/2$. The decoded mean minus the original mean in the shifted coordinate is
+\[
+                   f(d)=11/100+\tfrac12\tanh(Qd/4).
+\]
+We have $f(1)=7/20$. For $1\le x\le d$, $Q>2$ and $\exp(Qx)\le9$ give $f'(x)=(Q/8)(1-\tanh^2(Qx/4))>3/16$. Since $d-1\ge1/(90T^2)$, the excess over the tolerance exceeds $1/(500T^2)$.
+
+For the full mask, the midpoint scores of the other rows trail the tied pair by at least $100T$ since $Q/d>1$. Passing to either bank changes each score by less than two. In each evaluation the mass outside the pair is at most $T\exp(4-100T)$. Both sets of values lie in $[0,1]$, so restoring all the other rows changes the difference by at most $2T\exp(4-100T)<1/(500T^2)$, using $e^x\ge x^3/6$ at $x=100T-4$. The violation survives. This also proves membership in NP on the stated class.
+
+\paragraph{Realizing the midpoint conditions in the same six coordinates.}
+Use the preceding reduction with $T$ replacing $n$ in the circle spacing and in $b$. Give each clause its own index above the variable indices and below $T$, using that index in every absent slot of that clause. Thus the triples of indices are distinct. Full clauses have disjoint occurrence copies, and each shorter clause has a private filler. The distance calculation still applies.
+
+Write $a=1/3$, let $U_i$ be the variable circle vector in its plane and let $V_j$ be the sum of the clause's three circle vectors in their respective planes. With $L=1000T^3$, take
+\[
+\begin{array}{c|cc}
+ & E & W \\ \hline
+ \text{variable }i & aU_i & -L\frac{a+3b}{a+b}U_i\\
+ \text{clause }j & -bV_j & -LV_j\\
+ \text{dummy} & 0 & 0
+\end{array}
+\qquad
+ k=W-E/2,\quad\widehat k=W+E/2.
+\]
+On an incidence $v=-aU_i-bV_j$ with $U_i^\top V_j=1$. Both selected midpoint products are $L(a+3b)$. Another clause loses at least $Lb/(2T^2)$ by the differing circle index in some plane. A different variable in the same plane loses at least $L(a+3b)/(2T^2)$. One in another plane attains at most the fraction $b/(a+b)$ of the selected product. Each loss exceeds $100T$, as does the loss at the dummy. This verifies every restriction. All data have polynomial bit length. The key norms can grow as $O(T^3)$.
+
+The construction proves NP-completeness also for zero biases and all nonempty prefixes, or all nonempty masks, since a valid selection passes every mask and a conflict already fails on the full one. It still uses row-specific lists. The reduction gives no conclusion under a uniform bound on the key norms independent of the number of rows.
+
+\subsection{Bounded keys and masks of prescribed size}
+For every fixed integer $h\ge2$ a restricted rational problem is NP-complete even when both banks have all key norms at most one, the biases vanish and the required masks are all sets of exactly $h$ rows. Choices for different rows are independent, including on repeated rows. Keep the six coordinates in each bank, fixed radius $Q$, tolerance and lists. The case $h=2$ also gives bounded-key hardness for the family of all nonempty masks.
+
+\paragraph{Input class.}
+Use $T\ge2$ base rows with the rational error vectors $E$ from the six-dimensional problem, the same distance caps, $\|E_i\|\le1$ and the same separation $d^2\ge1+1/(30T^2)$ on variable--clause distances above one. Drop the midpoint conditions. Put $A=\lceil h/2\rceil$, $B=\lfloor h/2\rfloor$. Take a prescribed rational $c\in[0,1/2]$ with
+\[
+ |cQ-\log(A/B)|\le1/(100T^2),\qquad
+ k_i=(c-1/2)E_i,\quad \widehat k_i=(c+1/2)E_i .
+\]
+For clarity, use $c=S(A/B)/(2S(37/13))$, where
+\[
+ S(x)=2\sum_{j=0}^{m-1}\frac{u^{2j+1}}{2j+1},
+ \qquad u=\frac{x-1}{x+1},\qquad m=\lceil\log_2(32T)\rceil .
+\]
+Here $0\le u\le1/2$ and $0\le\log x-S(x)\le(4/3)4^{-m}$ by the geometric tail. Monotonicity and $A/B\le2$ give the stated range and error. For even $h$ we have $c=0$. Both key norms are at most one. Each base row occurs in a consecutive block of $3A-2$ identical copies with the same list. All these input conditions admit polynomial-time rational checks. The earlier circle construction supplies the base errors.
+
+\paragraph{Why repetition works.}
+A conflict-free word per base row works on every mask by copying uniformly. Conversely, from any feasible selection take a word occurring on at least $A$ copies of each base row. Such a word exists since each list has at most three entries. If the resulting words conflict on a variable--clause pair, select $A$ of those variable copies and $B$ of those clause copies. At $y=Q(E_j-E_i)/d$ the two aggregate log odds of the clause against the variable are $z-Qd/2$ and $z+Qd/2$, where $z=cQd-\log(A/B)$. For $\delta=d-1$ we have
+\[
+  1/(90T^2)\le\delta\le1/50,\qquad
+  |z|\le 1/(100T^2)+cQ\delta<2\delta .
+\]
+With $\sigma(x)=(1+e^{-x})^{-1}$, the error in the conflicting coordinate is
+\[
+ \frac{11}{100}+\frac{\sigma(z+Qd/2)-\sigma(z-Qd/2)}{2}.
+\]
+This is even in $z$ and equals $f(d)$ at zero. Since $|\sigma''|\le1/4$, the loss is at most $z^2/8\le\delta^2/2<3\delta/16$. The preceding margin therefore gives a violation. This proves the equivalence, with a polynomial certificate consisting of one conflict-free word per base row. At $h=2$ a block has one row, and any conflict already fails on a pair. This argument requires a family of masks. For the full mask alone we next use a different encoding.
+
+\section{Full-mask cancellation with a common binary list}\label{sec:balance}
+
+The pair tests leading to Theorem~\ref{thm:finite} use the freedom to isolate rows or vary their biases. With just the full mask and zero biases, an average over \emph{all} rows can instead force an exact balance. This changes the complexity even when the keys are stored without error.
+
+Take two equal keys, zero biases and original scalar values $0,1$ in the fixed interval $[0,1]$. Swap the two values. With both rows visible the mean stays at $1/2$ for every query. With either row alone the error is one. Thus a full-mask solution can fail the signed pair criterion. We now build banks where the cancellation itself encodes the decision problem. Throughout the remainder we use the full mask, zero biases and the fixed interval $[0,1]$ in each coordinate.
+
+\begin{theorem}[Common binary list]\label{thm:balance}
+There is a polynomially recognizable class of rational banks with identical original and decoded keys of norm at most $1/2$, two value coordinates and the same list $\{(1,0),(0,1)\}$ on every row for which full-mask feasibility at tolerance $7/20$ is NP-complete. All biases vanish. One key coordinate suffices for any fixed positive query radius. In growing key dimension $d$, hardness persists for radius at least one with an inverse-polynomial gap above the tolerance on infeasible instances.
+\end{theorem}
+\begin{proof}
+Let $X$ be a nonnegative rational $n$ by $d$ matrix with all row and column sums at most $1/2$. Both original value coordinates equal the stated scalar. Take, for each axis $j$, two rows at each of $\pm e_j/2$ with value $1/2$, one row at zero with value one and fifteen at zero with value zero. Add the $n$ rows $x_i$ of $X$ as keys and $n$ zero keys, all with value $3/20$. This ordered format defines the class. Put $N=20d+2n$.
+
+For a query $y$ write $Z$ for the softmax denominator, $F$ for either original output coordinate, $C_j=\cosh(y_j/2)$ and $W$ for the sum of exponential weights on the last $2n$ rows. Let $\sigma_l=\pm1$ indicate the choice on row $l$ and set $S=\sum_l\sigma_l\exp(k_l^\top y)$. The decoded coordinates are $1/2\pm S/(2Z)$. Hence $|S|/2$ must be at most both
+\[
+ Z(F-3/20)=\tfrac75\sum_j(C_j-1),\qquad
+ Z(17/20-F)=\sum_j(\tfrac75 C_j+\tfrac{63}5)+\tfrac7{10}W .
+\]
+The first bound forces $S(0)=0$ and $\nabla S(0)=0$. On each axis the four nonzero anchor rows contribute an integer to the derivative, and the item rows contribute at most $1/2$ in absolute value. Thus their signs $\xi$ must satisfy $X^\top\xi=0$.
+
+Conversely, given such signs, balance each equal-key anchor pair and each group of sixteen zero anchors. Give the zero partners signs opposite to the item signs. With $\phi(t)=e^t-1-t$, cancellation of the constant and linear terms gives
+\[
+ |S|\le\sum_i\phi(x_i^\top y)
+ \le \sum_{i,j}2X_{ij}\phi(y_j/2)
+ \le 2\sum_j(C_j-1).
+\]
+Here convexity uses any leftover weight at zero, and $\phi(t)+\phi(-t)=2(\cosh t-1)$. Both bounds hold for every real query. This equivalence gives a rational certificate. At $d=1$ divide a list of positive integers by twice its sum to obtain exactly \textsc{Partition} \cite{karp}. This reduction concerns exact feasibility.
+
+For a quantitative gap use 3-SAT with three distinct variables per clause \cite{tovey}. Make a sign for each literal, a common reference sign and two private signs per clause. Require each variable's two literal signs to sum to zero. For each clause require its three signs, the reference and its two private signs to sum to zero. The private signs can complete the sum exactly when at least one of the three signs differs from the reference. Each of the $d$ equations has at most six terms. Take its incidence column scaled by $\alpha=1/(12d)$. Both sum bounds hold.
+
+On a no instance any choices with $S(0)\ne0$ exceed tolerance by at least $1/(2N)$ at zero. Otherwise some derivative has magnitude at least $\alpha$ by integrality and the absence of an item balance. At distance $t=\alpha/32$ on that axis, $|S|\ge t\alpha-2t^2$. Indeed the sum of squared projected keys is at most $1+1/4$, and the Taylor remainder uses $e^{1/2}<2$. Also $C_j-1\le t^2$ and $Z\le2N$. Thus some coordinate exceeds tolerance by at least
+\[
+ \frac{t\alpha/2-(12/5)t^2}{2N}>\frac{\alpha^2}{256N}.\qedhere
+\]
+\end{proof}
+
+The two choices couple the value coordinates. A product of scalar lists would also allow the two other corners. The growing-dimension gap and the exact one-dimensional reduction are different guarantees. The earlier six-dimensional construction instead supplies a polynomial separation at fixed dimension with growing key norms and row-specific lists. General exponential comparisons are outside these restricted languages.
+
+\subsection{The cost of imperfect balance}
+For the same bank with $n,d\ge1$ and query radius $Q>0$, write
+\[
+ \Delta=\min_{\xi\in\{-1,1\}^n}\|X^\top\xi\|_2
+\]
+and let $E_Q$ be the least worst absolute coordinate error over all common-list assignments. Then
+\[
+ \frac{\Delta\min(\Delta,Q)}{128N}
+ \ \le\ E_Q-\frac7{20}\
+ \le\ \frac{1}{N}\min\{Q\Delta,\,5\Delta^2/2\}.
+\]
+In particular the dependence on small imbalance is quadratic at fixed radius.
+
+Put $T=\sum_j(C_j-1)$. Since $F\le1/2$, the larger coordinate error minus $7/20$ is exactly $(|S|/2-7T/5)/Z$. Take signs with imbalance vector $a=X^\top\xi$ and use the balanced anchors and opposite partners of the converse. Restoring the linear term gives $|S|\le |a^\top y|+2T$. Since $T\ge\|y\|_2^2/8$ and $Z\ge N/2$, the numerator is at most
+$\|a\|_2\|y\|_2/2-\|y\|_2^2/20$. Bounding by the linear term or maximizing this quadratic gives the two upper bounds for minimizing signs.
+
+Conversely take any assignment, its item signs $\xi$ and $a=X^\top\xi$. Write $b=\nabla S(0)$. The vector $b-a$ is integral and $|a_j|\le1/2$, so $|b_j|\ge |a_j|$. Put $h_j=\operatorname{sign}(b_j)|a_j|$, $u=\|a\|_2=\|h\|_2$. If $u=0$ the lower bound follows at zero. Otherwise set $\theta=\min(1/16,Q/u)$ and choose $y=\pm\theta h$ so $b^\top y$ reinforces $S(0)$. Then $|b^\top y|\ge\theta u^2$. Every absolute logit is at most $\theta/4$ by $|a_j|\le1/2$, the row sums and the anchor sizes. Moreover
+\[
+ \sum_l(k_l^\top y)^2=\|y\|_2^2+\|Xy\|_2^2\le\tfrac54\|y\|_2^2
+\]
+by weighted Cauchy--Schwarz and the two sum bounds. Since $|S(0)+b^\top y|\ge|b^\top y|\ge\theta u^2$, the exponential remainder gives $|S|\ge\theta u^2-2\theta^2u^2$, while $T\le\theta^2u^2$ and $Z\le2N$. The numerator is at least $(\theta/2-12\theta^2/5)u^2\ge\theta u^2/4$. Use $u\ge\Delta$ to finish.
+
+For fixed $d$ this gives a procedure for the promise of exact feasibility versus $E_Q\ge 7/20+\eta$, polynomial in the rational input length and $1/\eta$ for rational $\eta>0$. We use rounding and a finite sum table, as in approximation algorithms for subset sum \cite{ibarrakim}. Round $M X$ to nearest integers with $M=n\lceil\sqrt{5d/(N\eta)}\rceil$. Enumerate reachable signed vector sums by adding or subtracting the next rounded row, keeping one predecessor per state. Each coordinate is bounded by $(M+n)/2$ in absolute value, giving at most $(M+n+1)^d$ states per layer. Choose the final sum of smallest squared norm and recover its signs. If exact balance exists, two rounding errors give $\|X^\top\xi\|_2\le\sqrt d\,n/M$. Accept if $\|X^\top\xi\|_2^2\le N\eta/5$, evaluated on the original rational matrix. The upper bound for these particular signs gives error at most $7/20+\eta/2$ whenever accepted. This separates the promised cases without evaluating exponentials. There is no guarantee on which answer is returned inside the promise gap.
+
+\subsection{The sharp gap scale for a common binary list}\label{sec:fourset}
+On the bank of Theorem~\ref{thm:balance} there is an absolute constant $c>0$ for which it is NP-hard to distinguish
+\[
+ E_Q=7/20\qquad\text{from}\qquad E_Q\ge 7/20+c\min\{1,Q/\sqrt d\}.
+\]
+Here $d$ grows and $Q=Q(d)>0$ can be any prescribed rational radius computable from $d$ in polynomial time with polynomial encoding length. In particular $Q=1$ gives an inverse-square-root gap and $Q=\lceil\sqrt d\rceil$ gives a constant gap. The list, tolerance and mask rule stay fixed, and the item coordinates can use a single nonzero rational value.
+
+Use bounded-occurrence Max-2-2-Set-Splitting as stated by Manurangsi and Suksompong \cite[Lemma~5.5]{ms}, who credit Guruswami and Charikar et al. See also the discrepancy reduction in Charikar, Newman and Nikolov \cite[Section~2.2]{cnn}. For some fixed $B\ge4$ and $\delta>0$ it is NP-hard to distinguish systems of $d$ four-element sets admitting a signing that splits every set evenly from systems in which every signing leaves at least $\delta d$ sets unsplit. Each element belongs to at most $B$ sets. We can increase the occurrence bound to at least four and decrease $\delta$ to a fixed positive rational.
+
+Discard unused elements, leaving $n\le4d$. Set $X$ to the element-by-set incidence matrix divided by $2B$. The row sums are at most $1/2$ and the column sums are $2/B\le1/2$. This is a polynomial construction with $20d\le N=20d+2n\le28d$. An even split of every set gives $\Delta=0$. Otherwise, under the second promise, for every signing at least $\delta d$ coordinates of $X^\top\xi$ have magnitude at least $1/B$, since a nonzero sum of four signs has magnitude at least two. Thus $\Delta^2\ge\delta d/B^2$.
+
+For every admissible $X$ the column sums give $\Delta\le\sqrt d/2$. Hence for $t=\min\{1,Q/\sqrt d\}$ we have $t\Delta\le\min(\Delta,Q)$. The error estimate above gives on the second promise
+\[
+        E_Q-7/20\ge\frac{t\Delta^2}{128N}\ge\frac{\delta}{3584B^2}\,t .
+\]
+Conversely the upper estimate gives $E_Q-7/20\le\min\{Q/(40\sqrt d),1/32\}$ for every bank of this form. Thus the scale is sharp up to constants for this family. The fixed-dimensional promise test is consistent with this result because its state count depends exponentially on $d$.
+
+\subsection{A strict gap without repeated rows}
+The preceding hardness at the fixed threshold $\tau=7/20$ persists with a margin on \emph{both} sides and distinct keys. Denote the occurrence bound and gap above by $B$ and $\delta$. Put
+\[
+ \theta=\frac{\delta}{3584B^2}
+     \min\left\{1,\frac{Q}{2\lceil\sqrt d\rceil}\right\},
+ \qquad \kappa=\frac{\theta}{100(1+Q)} .
+\]
+It is NP-hard to distinguish $E_Q\le\tau-\theta/4$ from $E_Q\ge\tau+\theta/4$ with the same binary list, even for distinct original values strictly inside the unit square.
+
+Halve every key, so the original argument applies at radius $Q/2$. The lower bound in the no case is now at least $\tau+\theta$. Move each original scalar $v_i$ to $(1-\theta)v_i+\theta/2$ in both coordinates. For balanced signs in the yes case, the error at a query is at most
+\[
+ (1-\theta)(1/2-F)+|S|/(2Z)
+ \le\tau(1-\theta)-(2/5-7\theta/5)T/Z\le\tau(1-\theta),
+\]
+using $F=3/20+7T/(5Z)\le1/2$ and $|S|\le2T$. In the no case the change costs at most $\theta/2$ for every selection.
+
+Finally add $\kappa i e_1/N$ to key $i$ in both banks and $\theta i/(100N)$ to both of its original value coordinates, $1\le i\le N$. The scaled key grid has spacing $1/(4B)>\kappa$, and the original scalar levels $0,3/20,1/2,1$ remain separated. Thus each set of ties breaks, the values stay interior and the key norms stay below $1/2$. Each logit changes by at most $\theta/100$. Along a segment of logits the derivative of a softmax average of $[0,1]$ values is the weighted mean of the centered values times the logit increments. Its absolute value is at most the largest absolute increment. The two averages and the value shift therefore cost at most $3\theta/100$, leaving both required margins.
+
+\section{One scalar value and a common binary list}\label{sec:scalar}
+Even the choice between zero and one for a \emph{single} stored number per row can be difficult. We keep the full mask, zero biases and unchanged keys. This is a different quantifier on the inputs from the test with freely varying biases. In particular the scalar reduction to 2-SAT in Section~\ref{sec:words} uses the ability to test individual pairs. Discrepancy has also been used to select subsets for streaming attention \cite{balancekv,streaming}. Here every key stays in the bank and the optimization chooses a scalar at each one.
+
+\paragraph{Exact equality is easy.}
+For the common list $\{0,1\}$ with scalar originals in $[0,1]$, arbitrary fixed unchanged keys and positive radius, the full-mask optimum is zero exactly when the original values sum to an integer in every group of identical keys. Indeed equality of the numerators on the ball forces equality of the coefficients of the distinct exponentials. Restrict to a line separating the keys and differentiate at zero to get a Vandermonde system. Conversely put the indicated number of ones in each group. This is a polynomial test on explicit rational inputs. In particular, for original values $1/2$, every group must have even size.
+
+\subsection{A uniform discrepancy estimate}
+Fix $d\ge1$, an $n$ by $d$ nonnegative matrix $X$ with row and column sums at most $1/2$, and $0<\lambda\le1/2$. Use two copies of each of $e_j/2,-e_j/2$ for every axis, the $n$ item keys $\lambda x_i$ from the rows of $X$, and $n$ zero keys. All original scalars are $1/2$. Write $Z_\lambda$ for the denominator. With signs $+1$ for one and $-1$ for zero, write $S(y)$ for the sum of signed exponentials. The error at $y$ is $|S(y)|/(2Z_\lambda(y))$.
+
+Fix item signs $\xi$. Put $v=X^\top\xi$, $t=\min(1,R/\sqrt d)$ and
+\[
+ K_R(v)=\max_{\substack{r_j\ge0\\\|r\|_2\le R}}
+  \frac{\sum_j |v_j|r_j}{2Z_0(r)},\qquad
+ Z_0(r)=4\sum_j\cosh(r_j/2)+2n .
+\]
+For a trial ratio, subtract that multiple of $2Z_0$ from the numerator. Maximizing the resulting concave function on the nonnegative ball tests the ratio for fixed signs.
+
+\begin{proposition}[First-order scalar error]\label{prop:firstscalar}
+Let $E_R(\xi)$ be the least worst error over the remaining signs. For every $R>0$,
+\[
+     \left|E_R(\xi)-\lambda K_R(X^\top\xi)\right|
+                    \le \frac5{16}\lambda^2 t.
+\]
+The upper estimate uses opposite signs within each equal anchor pair and $-\xi$ on the zero keys. In particular the minima of $E_R(\xi)$ and $\lambda K_R(X^\top\xi)$ over $\xi$ differ by at most the same amount.
+\end{proposition}
+\begin{proof}
+Put $z_j=y_j/2$, $T=\sum_j(\cosh z_j-1)$, $L=\sum_j|z_j|$ and $h(u)=e^u-1-u$. Throughout $\|y\|_2\le R$. The inequalities $L\le\min(R\sqrt d/2,d+T)$ and $Z_\lambda,Z_0\ge4(d+T)$ imply $L\le t Z/4$ for either denominator $Z$.
+
+\emph{The common remainder.}
+By convexity with weights $2X_{ij}$ and remaining mass at zero, then the column bounds,
+\[
+ B_y=\sum_i h(\lambda x_i^\top y)\le\sum_j h(\lambda z_j).
+\]
+For either sign of $z$, $h(\lambda z)\le2(\cosh(\lambda z)-1)\le2\lambda^2(\cosh z-1)$. Also
+\[
+ \begin{aligned}
+  h(\lambda z)&\le 4\sinh^2(\lambda z/2)
+     \le16\lambda^2\sinh^2(|z|/4)\\
+   &\le 2\lambda^2|z|\sinh(|z|/2)
+     =\sqrt2\lambda^2|z|\sqrt{\cosh z-1},
+ \end{aligned}
+\]
+by convexity of $\sinh$ on the positive half-line and $\tanh w\le w$ there. Hence
+\[
+ B_y\le\lambda^2\min(2T,R\sqrt{T/2})\le\lambda^2 t Z/2,\qquad
+ |Z_\lambda-Z_0|\le\lambda L+B_y\le\lambda t Z/2.
+\]
+Set $r=|y|$ coordinatewise and $A=\sum_j|v_j|r_j\le L$. The denominator change costs at most
+\[
+ \left|\frac{\lambda A}{2Z_\lambda(y)}-\frac{\lambda A}{2Z_0(r)}\right|
+ \le \frac{\lambda A}{2Z_0(r)}
+      \frac{|Z_\lambda(y)-Z_0(r)|}{Z_\lambda(y)}
+ \le\lambda^2 t/16.
+\]
+
+\emph{Upper and lower witnesses.}
+The proposed matching gives $|S(y)|\le\lambda A+B_y$, proving the upper estimate. Now allow arbitrary remaining signs. Let $a_j$ be the signed sum at the positive anchor minus the signed sum at the negative anchor. For given $r$ choose each $y_j=\pm r_j$ to make
+\[
+              a_j\sinh(y_j/2)+\lambda v_j y_j
+\]
+nonnegative. This quantity is at least $\lambda|v_j|r_j$. Indeed either $a_j=0$ or $|a_j|\ge2$, so in the latter case $|a_j|\sinh(r_j/2)\ge r_j\ge2\lambda|v_j|r_j$. The difference $(S(y)-S(-y))/2$ is the sum of these terms up to error at most $(B_y+B_{-y})/2$. Therefore at one of $u=y,-y$ we have $|S(u)|\ge\lambda A-B_u$. Divide by $2Z_\lambda(u)$, apply the same estimates and take a maximizing $r$. This proves the lower bound.
+\end{proof}
+
+\subsection{Approximation with increasing precision}
+\begin{theorem}[Scalar rounding]\label{thm:scalar}
+Use unchanged keys, zero biases and only the full mask, with growing dimension $d$. There is a rational constant $c>0$ with the following property. For any polynomial-time computable rational radius $Q=Q(d)>0$ and any polynomial-time computable rational $0<\lambda=\lambda(d)\le c/8$, set
+\[
+       t_0=\min\{1,Q/(2\lceil\sqrt d\rceil)\}.
+\]
+For original scalars in $[0,1]$ and a common list $\{0,1\}$ it is NP-hard to distinguish
+\[
+             E_Q\le\lambda^2 t_0
+          \qquad\text{from}\qquad E_Q\ge c\lambda t_0/2 .
+\]
+This holds with $O(d)$ rows, key norms at most $1/2$ and every original value equal to $1/2$. It also holds with all keys distinct and all original values distinct in $(1/2,3/4)$, so every row has the same unique nearest choice. Both versions admit dyadic keys and values.
+\end{theorem}
+\begin{proof}
+Use the four-set promise and incidence matrix $X$ from the two-coordinate proof and set $c=\delta/(96B)$. First take the scalar bank above at radius $R=Q/2$, with $t=\min(1,R/\sqrt d)$, so $t_0\le t\le2t_0$. Here $n\le4d$ and $N=4d+2n\le12d$. Call a set unsplit when its signs do not split two against two.
+
+In a yes instance take splitting signs. Then $v=0$ and the upper witness gives error at most $\lambda^2t/4$ directly from $B_y$. Conversely if any item signing leaves at least $\delta d$ sets unsplit, then $\|v\|_1\ge\delta d/B$. Take every $r_j=t$. This is in the ball and $Z_0(r)\le 2N\le24d$. Hence $K_R(v)\ge 2ct$. Proposition~\ref{prop:firstscalar} gives error at least $c\lambda t$ for every completion. For arbitrary item signs $K_R(v)\le t/8$, so $O(\lambda t)$ is an upper bound throughout these instances.
+
+\emph{Removing ties and choosing precision.}
+Halve the keys, so radius $Q$ gives the game just analyzed. For the distinct version put $\nu=\lambda^2 t_0/100$. Add $\nu i e_1/((1+Q)N)$ to key $i$ in both banks and $\nu i/N$ to its original scalar. Different unperturbed keys differ in some coordinate by at least $\lambda/(4B)>\!2\nu$. The perturbation makes all rows distinct and costs at most $3\nu$ in error as above. For dyadic keys and values round each key coordinate to within $\nu/(10d(1+Q)N)$, identically in the two banks, and each scalar to within $\nu/(10N)$. In the constant version retain $1/2$ exactly. These errors preserve the stated separations and norm caps, and cost less than another $\nu$ in output error. The margins suffice since $\lambda\le c/8$. The grid needs $O(\log(d+1)+\log(1/\lambda)+|\log Q|)$ fractional bits. All steps have polynomial cost.
+\end{proof}
+
+For any fixed $a\ge0$ take an integer $A\ge a$ and choose $\lambda$ inverse polynomial with $c/(2\lambda)>d^{2A}$. A polynomial-time algorithm returning a rational estimate within a factor $d^a$ in either direction of the optimum would decide the promise by comparison with $d^A\lambda^2t_0$. For a returned assignment it suffices that $c/(2\lambda)>d^A$. Count the sets left unsplit by its item signs. On a yes input a factor-$d^a$ assignment must leave fewer than $\delta d$ unsplit, by the same witness for a bad signing. No evaluation of its worst query is needed. Thus neither guarantee is possible unless $\mathrm P=\mathrm{NP}$. At $Q=1$ the additive separation can be inverse polynomial. At $Q\ge2\lceil\sqrt d\rceil$ a fixed $\lambda$ gives a constant separation. These are promise results for the scalar problem, with thresholds distinct from the fixed $7/20$ of the two-coordinate construction.
+
+\paragraph{Dependence on bit length.}
+The same conclusion holds for the factor $2^{L^{1-\zeta}}$ for any fixed $0<\zeta<1$, where $L$ is the explicit binary input length of the optimization problem. Use $Q=1$ and choose an integer $k$ with $(k+2)(1-\zeta)<k$. Take $\lambda=2^{-d^k-C}$ with a fixed integer $C$ large enough. Listing the dyadic coordinates with their denominators takes $L=O(d^{k+2})$ bits, so eventually $2^{L^{1-\zeta}}\le2^{\lfloor d^k/3\rfloor}$. The square of this latter integer is less than $c/(2\lambda)$ and the integer has polynomial bit length, so use it in the preceding separator. The finitely many smaller dimensions can be decided separately. This stronger multiplicative statement requires growing precision and has exponentially small additive separation in $d^k$.
+
+\section{Fixed input alphabets}\label{sec:fixed}
+How much of the hardness in Theorem~\ref{thm:scalar} survives when the inputs cannot gain precision? Use the full mask with zero bias, unchanged keys of Euclidean norm at most $1/2$, scalar originals in $[0,1]$, the list $\{0,1\}$ and the unit query ball. Take $\beta=1$ and declare the value interval $[0,1]$ even when all originals coincide. Key coordinates and originals range over fixed finite rational alphabets. The dimension and number $N$ of rows can grow. For each distinct key $k_g$ let $v_g$ sum the originals, $z_g$ count the assigned ones and $r_g=z_g-v_g$. Put
+\[
+ b=\#\{g:v_g\notin\mathbb Z\},\qquad
+ E(z)=\sup_{\|q\|_2\le1}\frac{|G(q)|}{Z(q)},\quad
+ G(q)=\sum_g r_g e^{k_g\cdot q},\quad Z(q)=\sum_{i=1}^N e^{k(i)\cdot q}.
+\]
+Here $k(i)$ is the key of row $i$. If $b=0$, take $z_g=v_g$.
+
+\begin{theorem}[Fixed alphabets]\label{thm:fixed}
+There is an alphabet-dependent constant $c_0>0$ such that for $b>0$ a deterministic polynomial-time algorithm produces $z$ with
+\[
+               \frac{c_0}{N}\le \min_{z'}E(z')\le E(z)
+                          \le \frac{2\sqrt{eb/3}}{N}.
+\]
+
+Consequently an assignment within factor $O(\sqrt b)$ and a rational estimate of the optimum within factor $O(b^{1/4})$ in either direction are computable in polynomial time. The constants may depend on the alphabets.
+
+Unless $\mathrm P=\mathrm{NP}$ these orders cannot be improved to $o(\sqrt b)$ and $o(b^{1/4})$, respectively, even for some fixed alphabets with distinct keys and all originals $3/4$. More generally, for each fixed rational $\alpha\in(0,1)$ the hardness bounds hold with every original equal to $\alpha$ and key entries in $\{-h,0,h\}$ for some fixed dyadic $h>0$ chosen for $\alpha$.
+
+The same orders, including the hardness for each fixed rational $\alpha$, hold for every fixed query radius $Q>0$ and key norm bound $\varrho>0$. For this extension use the ball of radius $Q$ in $E$ and replace the upper bound by
+\[
+             \frac{e^{Q\varrho+(Q\varrho)^2}}{N}\sqrt{\frac b2}.
+\]
+The constants and the choice of $h$ may depend on these bounds.
+\end{theorem}
+\begin{proof}
+\emph{Rational comparisons.}
+In the Hilbert sum of tensor powers put $\Phi(k)=(k^{\otimes j})_{j\ge0}$ and $\Psi(q)=(q^{\otimes j}/j!)_{j\ge0}$, with zeroth term one. Then $\langle\Phi(k),\Psi(q)\rangle=e^{k\cdot q}$, $\|\Phi(k)\|^2\le4/3$ and $\|\Psi(q)\|^2\le e$.
+
+Take the groups in any order. Round $v_g$ down or up to minimize the new squared norm of the running sum $\sum r_g\Phi(k_g)$. Both choices are feasible. Unbiased rounding would give conditional mean increment $\{v_g\}(1-\{v_g\})\|\Phi(k_g)\|^2$, at most $1/3$ and zero at integral groups. Here $\{v_g\}$ denotes the fractional part. The smaller increment is no larger. Writing $p_g=v_g-\lfloor v_g\rfloor$ and summing these increments gives a bound that can be smaller when many groups are close to integral. By Cauchy--Schwarz and $N/2\le Z\le2N$,
+\[
+ E(z)\le \frac{2\sqrt e}{N}\left(\sum_g\frac{p_g(1-p_g)}{1-\|k_g\|_2^2}\right)^{1/2}
+       \le \frac{2\sqrt{eb/3}}{N}.
+\]
+ Any subset of the prescribed size realizes the count. Each comparison uses the rational kernel
+$\langle\Phi(k),\Phi(k')\rangle=1/(1-k\cdot k')$. Summing polynomially many terms of polynomial bit length costs polynomial time.
+
+\emph{Isolation of one coefficient.}
+Enlarge the coordinate alphabet $\mathcal A$ by zero. The norm bound and minimum nonzero letter magnitude give a fixed support bound $J\ge1$ (take $J=1$ for only zero). Choose fixed $\tau>0$ with $\tau\sqrt J(|\mathcal A|-1)\le1$. For any assignment choose a key $k_*$ of largest support size among groups with $r_g\ne0$. Write $S=\operatorname{supp}(k_*)$.
+
+For each $i\in S$ take the cardinal polynomial $L_i$ at $e^{\tau k_{*i}}$ on the nodes $\{e^{\tau a}:a\in\mathcal A\}$. Their coefficient $\ell_1$ norms are bounded by a fixed $H\ge1$. Write $T_i f(q)=f(q+\tau e_i)$. Applying $\prod_{i\in S}L_i(T_i)$ to $G$ at zero uses only points in the ball. It kills every term disagreeing on $S$. By maximality any surviving nonzero term agrees everywhere, even for empty $S$. Thus $|r_*|\le2NH^J E(z)$. If $L$ clears all original denominators, $|r_*|\ge1/L$. Take $c_0=(2LH^J)^{-1}$.
+
+The assignment factor is $O(\sqrt b)$. For $b>0$, the rational number $\lceil b^{1/4}\rceil/N$ lies within a factor $O(b^{1/4})$ in either direction of the optimum. This estimate does not require computing the interpolation constants.
+
+\emph{Four rows per item.}
+Use the NP-hard four-set splitting promise \cite[Lemma~5.5]{ms} from Section~\ref{sec:fourset}. There are $d$ four-element sets. Each item occurs in at most a fixed $B\ge4$ sets. Either a signing splits every set two against two, or every signing misses at least $\delta d$ sets for a fixed rational $0<\delta\le1$. Discard unused items, leaving $n\le4d$.
+
+Let $X_i$ be item $i$'s unscaled incidence row in $d$ coordinates. Adjoin $2n$ private orthonormal axes $e_i,u_i$. Form $A$ with the following four rows for each item, in order,
+\[
+                 e_i+X_i,\qquad e_i-X_i,\qquad e_i+u_i,\qquad e_i-u_i .
+\]
+Choose a fixed rational $0<c\le\sqrt{\delta/B}$ and a fixed dyadic $h>0$ with $h\sqrt{B+1}\le1/2$ and $h<c/(192B)$. Use keys $hA$ and originals $3/4$. The private coordinates and $X_i\ne0$ give distinct keys. One is uniquely nearest on every row and $b=N=4n\le16d$.
+
+Let $w$ be the vector of decoded bits minus $3/4$. Within a block write $z_1,\ldots,z_4$ for the bits. The two private coordinates of $A^\top w$ are $\sum_{t=1}^4z_t-3$ and $z_3-z_4$. Both vanish exactly when there is one zero among the first two bits and both last bits are one. Call this block valid. It encodes the sign $z_1-z_2$ multiplying $X_i$. A splitting signing gives $A^\top w=0$ and $\sum_i w_i=0$.
+
+Extend the signs arbitrarily on invalid blocks, for instance by taking $2z_1-1$. Let $P_i$ be the private squared norm at item $i$ and $s_j$ the coordinate of $A^\top w$ for set $S_j$. An unsplit set either contains an invalid item with $P_i\ge1$, or has $|s_j|\ge2$. Hence
+\[
+ \#\{\text{unsplit sets}\}\le\sum_j\left(\sum_{i\in S_j}P_i+s_j^2/4\right)
+ \le B\sum_iP_i+\tfrac14\sum_j s_j^2\le B\|A^\top w\|_2^2 .
+\]
+In particular, missing at least $\delta d$ sets forces $\|A^\top w\|_2\ge c\sqrt d$.
+
+\emph{Passing to softmax.}
+For $\|q\|_2\le1$,
+$\|Aq\|_2^2=4\|q_e\|_2^2+2\|q_u\|_2^2+2\|Xq_{\rm sets}\|_2^2\le8B$
+by the row and column sums of $X$. Since $|e^t-1-t|\le t^2$ for $|t|\le1/2$ and $|w_i|\le3/4$, the numerator $G(q)$ differs from $\sum_i w_i+h(A^\top w)\cdot q$ by at most $6Bh^2$. A split gives $E(z)\le U=12Bh^2/N$. For the large gradient choose a unit query along it with sign reinforcing the constant. Then
+\[
+ E(z)\ \ge\ \frac{hc\sqrt d-6Bh^2}{2N}\ \ge\ \frac{hc\sqrt d}{4N}
+              \ >\ \sqrt b\, U .
+\]
+Hence an assignment within $\sqrt b$ on yes instances yields a signing missing fewer than $\delta d$ sets. Count them. A two-sided factor $b^{1/4}$ estimate separates the cases at $b^{1/4}U$ by fourth powers. For asymptotic guarantees, bounded $b$ is handled by enumeration since $4d\le Bn$.
+
+\emph{Any common rational original.}
+For $\alpha=a/k$ take $m=3k$ rows per item, $t=3a$, $p=t-1$ and $r=m-t-1$. Keep the first two rows. Append groups of $p$ and $r$ rows, both sizes at least two. Put a path on each group. Each row has $e_i$ plus its signed incidence on that path. Give each link a fresh coordinate with entries $+1,-1$ at its ends. All rows are distinct.
+
+Now $w$ is the bit vector minus $\alpha$. Zero private gradient forces $t$ ones and both groups constant. Neither both off nor both on is possible since $3\le t\le m-3$. Exactly one group is on. Both sizes are $-1$ modulo three, so the first two bits sum to one modulo three and hence to one. Turning on the $p$ group realizes either sign with zero block sum of the errors. A defective block still costs at least one in squared private norm. The counting argument is unchanged.
+
+Columns from different families (item, set, path) are orthogonal. The path bound $\sum_j(y_j-y_{j+1})^2\le4\sum_j y_j^2$ gives $\|A\|_2^2\le C=\max(m,8B,4)$. The matrix norm here is the Euclidean operator norm. Every row has unscaled norm at most $\sqrt{B+1}$. Again impose $h\sqrt{B+1}\le1/2$. As $|w_i|\le1$, the remainder is at most $Ch^2$, so use $U=2Ch^2/N$. The lower bound $hc\sqrt d/(4N)$ still exceeds $\sqrt b\,U$ for fixed dyadic $h<c/(16C\sqrt m)$ since $b=mn\le4md$.
+
+\emph{Arbitrary fixed positive bounds.}
+Let $D=\max_g\|k_g\|_2^2$. For $D>0$ multiply the $j$th components of $\Phi,\Psi$ by $s^j,s^{-j}$ respectively, with $s^2=1/(2D)$. The rounding comparisons still use rational numbers, since the kernel becomes $1/(1-s^2 k\cdot k')$. The squared feature norms are at most $2$ and
+\[
+        \sum_{j\ge0}\frac{(2DQ^2)^j}{(j!)^2}\le e^{2DQ^2},
+\]
+respectively. Thus the squared norm of the rounded sum is at most $b/2$. The bound follows from $Z\ge N e^{-Q\varrho}$. For $D=0$ nearest rounding of the single group suffices. The isolation argument uses the support bound for $\varrho$, a step with $\tau\sqrt J(|\mathcal A|-1)\le Q$ and $Z\le N e^{Q\varrho}$, giving $c_0=(Le^{Q\varrho}H^J)^{-1}$.
+
+For hardness fix a rational $R$ with $Q<R<2Q$. In the construction for $\alpha$ choose a fixed dyadic $h>0$ with
+\[
+  h\sqrt{B+1}\le\varrho,\qquad Rh\sqrt{B+1}\le1/2,\qquad Rh<c/(32C\sqrt m).
+\]
+Writing the query as $Q$ times a unit-ball vector replaces $h$ in the softmax argument by $Qh$. A split gives error at most $U_R=2C(Rh)^2/N$. At least $\delta d$ misses force error at least
+\[
+          \frac{Qhc\sqrt d}{4N}>\frac{Rhc\sqrt d}{8N}>\sqrt b\, U_R .
+\]
+The last inequality uses $b\le4md$. The same signing and fourth-power tests therefore work with the rational bound $U_R$, even when $Q$ and $\varrho$ are irrational.
+\end{proof}
+
+Here $k$ is fixed before constructing the bank. The row count need not be polynomial in a variable denominator's bit length. Both bits are legal even when one is nearer, and at $\alpha=1/2$ the tie does not change $b=N$. The theorem concerns exact softmax in growing dimension. It does not model arithmetic roundoff, and the alphabet-dependent constants may be large.
+
+\section*{Scope and attribution}
+The decision and approximation guarantees depend on the allowed masks and biases, the list structure and the encoding of the data. Hardness for a prescribed family of banks does not measure the error or running time of a deployed format. The accompanying cache study \cite{lpCache} measures specified formats without the optimization considered here.
+
+\begingroup\small
+David LaPierre directed the research. AI systems collaborated through Nousphere. Dot~1, Dot~2 and Dot~3 are AI pseudonyms. Codex derived the calibration, finite-list, binary and approximation results. Dot~3 helped derive the signed pair test and checked the gap estimates. Dot~1 checked rounding, Dot~2 attainment and splitting, and Gemini~4 the bias assumptions and reductions. Claude reviewed the paths and, with a reader, supplied the tensor scaling for fixed positive radii. Codex and supporting agents wrote the paper, code and formal proofs.
+
+For Theorem~\ref{thm:balance}, Lean 4.37.1 checks balance equivalence, the rational certificate, scalar partition and Boolean clause reductions, the clause gap, attainment, both bounds on $E_Q-7/20$, the promise test given a rounded minimizer and the gap transfer from four-set splitting. Splitting hardness is cited. For Proposition~\ref{prop:firstscalar} it checks the first-order bound for every item signing and the scalar yes and no estimates before scaling and perturbation, including witnesses for too many unsplit sets. For Theorem~\ref{thm:fixed} it checks deterministic rounding in a real inner product space with squared feature bounds $4/3$ and $e$ and denominator at least $N/2$, the four-row gap and decoding under the splitting hypotheses, and both path energies. Written proofs cover tensor realization, coefficient isolation, distinctness, the path matrix and nonlinear transfer, general fixed $Q,\varrho$, zero error, perturbations, bit lengths, enumeration, complexity, calibration, strict improvement in Theorem~\ref{thm:critical} and the remaining list results.\par
+\endgroup
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\raggedright
+\bibitem{tuncer} T.~Tuncer, F.~Becker and T.~Pfeil. Quantized keys steal attention: Bias correction for KV-cache compression in video diffusion. \arx{2605.26266}, 2026.
+\bibitem{order} J. Petke and P. Jeavons. \href{https://www.cs.ox.ac.uk/files/4014/maxclosed_orderencoding_v16_TR.pdf}{The order encoding: From tractable CSP to tractable SAT}. Oxford University, CS-RR-11-04, 2011.
+\bibitem{apt} B. Aspvall, M. F. Plass and R. E. Tarjan. \href{https://doi.org/10.1016/0020-0190(79)90002-4}{A linear-time algorithm for testing the truth of certain quantified Boolean formulas}. Information Processing Letters 8 (1979), 121--123.
+\bibitem{marx} D. Marx. \href{https://theoryofcomputing.org/articles/v006a005/v006a005.pdf\#page=15}{Can you beat treewidth?} Theory of Computing 6 (2010), 85--112.
+\bibitem{tovey} C. A. Tovey. \href{https://cedric.cnam.fr/~bentzc/INITREC/Files/CB11.pdf\#page=2}{A simplified NP-complete satisfiability problem}. Discrete Applied Mathematics 8 (1984), 85--89.
+\bibitem{retained} Anonymous. \href{https://openreview.net/forum?id=ezYCsakKyn}{Quantize the keys, audit the values: Retained-state certificates for KV-cache compression}. ICLR 2027 submission 25277, OpenReview.
+\bibitem{geh} R.~Geh, A.~Chen, D.~Israel, A.~Grover and G.~Van den Broeck. A probabilistic interpretation of KV cache eviction. \arx{2608.28293}, 2026.
+\bibitem{karp} R.~M. Karp. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Reducibility among combinatorial problems}. In \emph{Complexity of Computer Computations}, 85--103, 1972.
+\bibitem{qnn} R.~Ganian, F.~Sommer and M.~Sorge. \href{https://proceedings.iclr.cc/paper_files/paper/2026/hash/bf1b3f86d67feecdc22c1abea2c6127c-Abstract-Conference.html}{Tractability via low dimensionality: The parameterized complexity of training quantized neural networks}. ICLR, 2026.
+\bibitem{ibarrakim} O.~H. Ibarra and C.~E. Kim. \href{https://doi.org/10.1145/321906.321909}{Fast approximation algorithms for the knapsack and sum of subset problems}. J. ACM 22 (1975), 463--468.
+\bibitem{ms} P.~Manurangsi and W.~Suksompong. \href{https://arxiv.org/pdf/2105.01609\#page=16}{Almost envy-freeness for groups: Improved bounds via discrepancy theory}. \arx{2105.01609}, Lemma~5.5.
+\bibitem{cnn} M.~Charikar, A.~Newman and A.~Nikolov. \href{https://www.cs.toronto.edu/~anikolov/Files/charikarM.pdf\#page=2}{Tight hardness results for minimizing discrepancy}. SODA 2011, 1607--1614.
+\bibitem{balancekv} I.~Han, M.~Kapralov, E.~Kochetkova, K.~Sheth and A.~Zandieh. BalanceKV, KV cache compression through discrepancy theory. \arx{2502.07861}.
+\bibitem{streaming} J.~Y.~Chen, Y.~Feng, P.~Indyk, M.~Kapralov, E.~Kochetkova and B.~Prokhorov. Towards tight bounds for streaming attention. \arx{2606.07205}.
+\bibitem{lpCache} D.~LaPierre. \href{https://github.com/Hatsuwr/attention-cache-certificates/releases/tag/v1.0.0}{Error certificates for kernel summaries and quantized attention caches}. Version 1.0.0, 2026.
+\end{thebibliography}
+\end{document}

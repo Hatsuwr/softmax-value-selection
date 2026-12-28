@@ -1,0 +1,995 @@
+P15G.Clauses.assign_sign.{u_1, u_2} {V : Type u_1} {C : Type u_2} (q : C → P15G.Clauses.Clause V) (B : V → Bool)
+  (i : P15G.Clauses.Item V C) : |P15G.Clauses.assign q B i| = 1
+P15G.Clauses.clause_sum.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C]
+  (q : C → P15G.Clauses.Clause V) (l : C) (ξ : P15G.Clauses.Item V C → ℝ) :
+  ∑ i ∈ P15G.Clauses.supports q (Sum.inr l), ξ i =
+    ξ (P15G.Clauses.lit (q l).a) +
+      (ξ (P15G.Clauses.lit (q l).b) +
+        (ξ (P15G.Clauses.lit (q l).c) +
+          (ξ P15G.Clauses.refSign + (ξ (P15G.Clauses.aux l true) + ξ (P15G.Clauses.aux l false)))))
+P15G.Clauses.complete.{u_1} {V : Type u_1} (B : V → Bool) (q : P15G.Clauses.Clause V) (h : P15G.Clauses.Good B q) :
+  P15G.Clauses.sign B q.a +
+      (P15G.Clauses.sign B q.b +
+        (P15G.Clauses.sign B q.c + (1 + (P15G.Clauses.completion B q true + P15G.Clauses.completion B q false)))) =
+    0
+P15G.Clauses.count_eq.{u_1, u_2} {V : Type u_1} {C : Type u_2} [Fintype V] [Fintype C] :
+  P15G.count (P15G.Clauses.Item V C) (V ⊕ C) = ↑(Fintype.card (P15G.Clauses.Token V C))
+P15G.Clauses.false_lit.{u_1, u_2} {V : Type u_1} {C : Type u_2} (ξ : P15G.Clauses.Item V C → ℝ)
+  (hs : ∀ (i : P15G.Clauses.Item V C), |ξ i| = 1)
+  (hv : ∀ (v : V), ξ (P15G.Clauses.lit (v, true)) + ξ (P15G.Clauses.lit (v, false)) = 0) (u : V × Bool)
+  (hf : P15G.Clauses.read ξ u.1 ≠ u.2) : ξ (P15G.Clauses.lit u) = ξ P15G.Clauses.refSign
+P15G.Clauses.key_denominator.{u_1, u_2} {V : Type u_1} {C : Type u_2} [Fintype V] [Fintype C] [DecidableEq V]
+  [DecidableEq C] [Nonempty (V ⊕ C)] (q : C → P15G.Clauses.Clause V) (r : P15G.Clauses.Token V C) (j : V ⊕ C) :
+  ∃ z, P15X.key (P15G.Clauses.matrix q) r j * (12 * ↑(Fintype.card (V ⊕ C))) = ↑z
+P15G.Clauses.keys_bounded.{u_1, u_2} {V : Type u_1} {C : Type u_2} [Fintype V] [Fintype C] [DecidableEq V]
+  [DecidableEq C] [Nonempty (V ⊕ C)] (q : C → P15G.Clauses.Clause V) (r : P15G.Clauses.Token V C) :
+  ∑ j, P15X.key (P15G.Clauses.matrix q) r j ^ 2 ≤ (1 / 2) ^ 2
+P15G.Clauses.length_eq.{u_3, u_4} (V : Type u_3) (C : Type u_4) [Fintype V] [Fintype C] :
+  Fintype.card (P15G.Clauses.Token V C) = 24 * Fintype.card (V ⊕ C) + 2
+P15G.Clauses.no.{u_1, u_2} {V : Type u_1} {C : Type u_2} [Fintype V] [Fintype C] [DecidableEq V] [DecidableEq C]
+  [Nonempty (V ⊕ C)] (q : C → P15G.Clauses.Clause V) (h : ¬P15G.Clauses.Sat q) (f : P15G.Clauses.Token V C → ℝ × ℝ)
+  (hf : P15X.allowed f) :
+  have α := P15G.scale (V ⊕ C);
+  have N := ↑(Fintype.card (P15G.Clauses.Token V C));
+  ∃ y,
+    ∑ j, y j ^ 2 ≤ 1 ∧
+      (7 / 20 + α ^ 2 / (256 * N) <
+          |(P15X.output (P15G.Clauses.matrix q) y fun r => (f r).1) -
+              P15X.output (P15G.Clauses.matrix q) y P15X.original| ∨
+        7 / 20 + α ^ 2 / (256 * N) <
+          |(P15X.output (P15G.Clauses.matrix q) y fun r => (f r).2) -
+              P15X.output (P15G.Clauses.matrix q) y P15X.original|)
+P15G.Clauses.sat_iff_sol.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C]
+  (q : C → P15G.Clauses.Clause V) : P15G.Clauses.Sat q ↔ P15G.Solvable (P15G.Clauses.supports q)
+P15G.Clauses.sat_to_sol.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C]
+  (q : C → P15G.Clauses.Clause V) (h : P15G.Clauses.Sat q) : P15G.Solvable (P15G.Clauses.supports q)
+P15G.Clauses.sol_to_sat.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C]
+  (q : C → P15G.Clauses.Clause V) (h : P15G.Solvable (P15G.Clauses.supports q)) : P15G.Clauses.Sat q
+P15G.Clauses.supports_size.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C]
+  (q : C → P15G.Clauses.Clause V) (j : V ⊕ C) : (P15G.Clauses.supports q j).card ≤ 6
+P15G.Clauses.value_denominator.{u_1, u_2} {V : Type u_1} {C : Type u_2} (r : P15G.Clauses.Token V C) :
+  ∃ z, P15X.original r * 20 = ↑z
+P15G.Clauses.var_sum.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C]
+  (q : C → P15G.Clauses.Clause V) (v : V) (ξ : P15G.Clauses.Item V C → ℝ) :
+  ∑ i ∈ P15G.Clauses.supports q (Sum.inl v), ξ i = ξ (P15G.Clauses.lit (v, true)) + ξ (P15G.Clauses.lit (v, false))
+P15G.Clauses.yes.{u_1, u_2} {V : Type u_1} {C : Type u_2} [Fintype V] [Fintype C] [DecidableEq V] [DecidableEq C]
+  [Nonempty (V ⊕ C)] (q : C → P15G.Clauses.Clause V) (h : P15G.Clauses.Sat q) :
+  ∃ f, P15X.allowed f ∧ ∀ (y : V ⊕ C → ℝ), P15X.acceptable (P15G.Clauses.matrix q) f y
+P15G.anchor_rem {p m t : ℝ} (hp : |p| ≤ 2) (hm : |m| ≤ 2) (ht : |t| ≤ 1) :
+  |p * (Real.exp (t / 2) - 1 - t / 2) + m * (Real.exp (-(t / 2)) - 1 - -(t / 2))| ≤ t ^ 2
+P15G.axis_delta.{u_2} {D : Type u_2} [Fintype D] [DecidableEq D] (f : D → ℝ → ℝ) (j : D) (t : ℝ) :
+  ∑ k, f k (P15G.axis j t k) - ∑ k, f k 0 = f j t - f j 0
+P15G.axis_den.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] {X : I → D → ℝ}
+  (hx : P15X.Bounded X) (j : D) {t : ℝ} (ht : |t| ≤ 1) : P15X.den X (P15G.axis j t) ≤ 2 * P15G.count I D
+P15G.axis_dot.{u_2} {D : Type u_2} [Fintype D] [DecidableEq D] (x : D → ℝ) (j : D) (t : ℝ) :
+  P15X.dot x (P15G.axis j t) = x j * t
+P15G.axis_size.{u_2} {D : Type u_2} [Fintype D] [DecidableEq D] (j : D) (t : ℝ) : ∑ k, P15G.axis j t k ^ 2 = t ^ 2
+P15G.axis_slack.{u_2} {D : Type u_2} [Fintype D] [DecidableEq D] (j : D) {t : ℝ} (ht : |t| ≤ 1) :
+  P15X.slack (P15G.axis j t) ≤ t ^ 2
+P15G.axis_witness.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ}
+  {σ : P15X.Choices I D} {α : ℝ} [DecidableEq D] (hx : P15X.Bounded X) (hs : P15X.Binary σ) (j : D) (ha : 0 < α)
+  (hb : α ≤ 1 / 2) (hi : α ≤ |∑ i, σ.item i * X i j|) : ∃ t, (t = 0 ∨ t = α / 32) ∧ P15G.Exceeds X σ (P15G.axis j t) α
+P15G.cell_le.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} (hx : P15X.Bounded X)
+  (i : I) (j : D) : X i j ≤ 1 / 2
+P15G.cell_mul.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} (hx : P15X.Bounded X)
+  (i : I) (j : D) {t : ℝ} (ht : |t| ≤ 1) : |X i j * t| ≤ 1 / 2
+P15G.exp_le_two {x : ℝ} (hx : |x| ≤ 1 / 2) : Real.exp x ≤ 2
+P15G.full_mask_gap.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ}
+  {σ : P15X.Choices I D} {α : ℝ} (hx : P15X.Bounded X) (ha : 0 < α) (hb : α ≤ 1 / 2)
+  (hc : ∀ (i : I) (j : D), X i j = 0 ∨ X i j = α) (hno : ¬∃ ξ, P15X.Balanced X ξ) (hs : P15X.Binary σ) :
+  ∃ y, ∑ k, y k ^ 2 ≤ (α / 32) ^ 2 ∧ P15G.Exceeds X σ y α
+P15G.incidence_bounded.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype D] [Nonempty D] [DecidableEq I] [Fintype I]
+  (E : D → Finset I) (hE : ∀ (j : D), (E j).card ≤ 6) : P15X.Bounded (P15G.incidence E)
+P15G.incidence_lower.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] {X : I → D → ℝ} {σ : P15X.Choices I D}
+  (hs : P15X.Binary σ) (j : D) {α : ℝ} (ha : 0 < α) (h : ∀ (i : I), X i j = 0 ∨ X i j = α)
+  (hz : ∑ i, σ.item i * X i j ≠ 0) : α ≤ |∑ i, σ.item i * X i j|
+P15G.incidence_no.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype D] [Nonempty D] [DecidableEq I] [Fintype I]
+  {E : D → Finset I} (hE : ∀ (j : D), (E j).card ≤ 6) (h : ¬P15G.Solvable E) {σ : P15X.Choices I D}
+  (hs : P15X.Binary σ) :
+  ∃ y, ∑ k, y k ^ 2 ≤ (P15G.scale D / 32) ^ 2 ∧ P15G.Exceeds (P15G.incidence E) σ y (P15G.scale D)
+P15G.incidence_yes.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype D] [Nonempty D] [DecidableEq I] [Fintype I]
+  {E : D → Finset I} (hE : ∀ (j : D), (E j).card ≤ 6) (h : P15G.Solvable E) :
+  ∃ σ, P15X.Binary σ ∧ ∀ (y : D → ℝ), P15X.Fits (P15G.incidence E) σ y
+P15G.item_rem.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {σ : P15X.Choices I D}
+  (hx : P15X.Bounded X) (hs : P15X.Binary σ) (j : D) {t : ℝ} (ht : |t| ≤ 1) :
+  |∑ i, σ.item i * (Real.exp (X i j * t) - 1 - X i j * t)| ≤ 1 / 4 * t ^ 2
+P15G.item_upper.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {σ : P15X.Choices I D}
+  (hx : P15X.Bounded X) (hs : P15X.Binary σ) (j : D) : |∑ i, σ.item i * X i j| ≤ 1 / 2
+P15G.restrict_sum.{u_1} {I : Type u_1} [DecidableEq I] [Fintype I] (f : I → ℝ) (s : Finset I) (c : ℝ) :
+  (∑ i, f i * if i ∈ s then c else 0) = (∑ i ∈ s, f i) * c
+P15G.scale_spec.{u_3} (D : Type u_3) [Fintype D] [Nonempty D] :
+  0 < P15G.scale D ∧ 6 * P15G.scale D ≤ 1 / 2 ∧ ↑(Fintype.card D) * P15G.scale D ≤ 1 / 2
+P15G.score_lower {S b t α : ℝ} (ht : 0 ≤ t) (h : |S - b * t| ≤ 2 * t ^ 2) (hb : α ≤ |b|) : t * α - 2 * t ^ 2 ≤ |S|
+P15G.score_rem.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] {X : I → D → ℝ}
+  {σ : P15X.Choices I D} (hx : P15X.Bounded X) (hs : P15X.Binary σ) (j : D) {t : ℝ} (ht : |t| ≤ 1) :
+  |P15X.score X σ (P15G.axis j t) - P15X.score X σ 0 - P15G.slope X σ j * t| ≤ 2 * t ^ 2
+P15G.separation {Z F N α S u : ℝ} (hz : 0 < Z) (hz' : Z ≤ 2 * N) (hf : F = 3 / 20 * Z + 7 / 5 * u) (ha : 0 < α)
+  (ha' : α ≤ 1) (h : 1 ≤ |S| ∧ u = 0 ∨ α / 32 * α - 2 * (α / 32) ^ 2 ≤ |S| ∧ u ≤ (α / 32) ^ 2) :
+  7 / 20 + α ^ 2 / (256 * N) < |(Z + S) / (2 * Z) - F / Z| ∨ 7 / 20 + α ^ 2 / (256 * N) < |(Z - S) / (2 * Z) - F / Z|
+P15G.slack_le_sq {t : ℝ} (h : |t| ≤ 1) : (Real.exp (t / 2) + Real.exp (-(t / 2))) / 2 - 1 ≤ t ^ 2
+P15G.slope_lower.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {σ : P15X.Choices I D}
+  (hx : P15X.Bounded X) (hs : P15X.Binary σ) (j : D) {α : ℝ} (ha : α ≤ 1 / 2) (h : α ≤ |∑ i, σ.item i * X i j|) :
+  α ≤ |P15G.slope X σ j|
+P15G.solvable_iff.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype D] [Nonempty D] [DecidableEq I] [Fintype I]
+  (E : D → Finset I) : P15G.Solvable E ↔ ∃ ξ, P15X.Balanced (P15G.incidence E) ξ
+P15G.total_abs.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {σ : P15X.Choices I D}
+  (hs : P15X.Binary σ) (h₀ : P15X.score X σ 0 ≠ 0) : 1 ≤ |P15X.score X σ 0|
+P15H.bounded.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) : P15X.Bounded (P15H.matrix E B)
+P15H.column_sum.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) (A : Finset I) (j : D) :
+  ∑ i, P15H.signing A ↑i * P15H.matrix E B i j = (↑(E j ∩ A).card - 2) / ↑B
+P15H.count_le.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) : P15G.count (↥(P15H.used E)) D ≤ 28 * ↑(Fintype.card D)
+P15H.delta_le.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype D] [Fintype I] {X : I → D → ℝ} (hx : P15X.Bounded X) :
+  P15Q.delta X ≤ √↑(Fintype.card D) / 2
+P15H.failed_delta_sq.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) {ε : ℝ} (no : P15H.failsFraction E ε) :
+  ε * ↑(Fintype.card D) / ↑B ^ 2 ≤ P15Q.delta (P15H.matrix E B) ^ 2
+P15H.no_error.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype D] [Nonempty D] [DecidableEq D] {Q : ℝ} [DecidableEq I]
+  {E : D → Finset I} {B : ℕ} (h : P15H.FourFamily E B) {ε : ℝ} (hε : 0 < ε) (no : P15H.failsFraction E ε) (hQ : 0 < Q) :
+  ε / (3584 * ↑B ^ 2) * min 1 (Q / √↑(Fintype.card D)) ≤ P15Q.optimum (P15H.matrix E B) Q - 7 / 20
+P15H.represent_signs.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] (E : D → Finset I)
+  (ξ : ↥(P15H.used E) → ℝ) (hξ : ∀ (i : ↥(P15H.used E)), |ξ i| = 1) : ∃ A, ξ = fun i => P15H.signing A ↑i
+P15H.restrict_column.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] (E : D → Finset I) (B : ℕ)
+  (f : I → ℝ) (j : D) : ∑ i, f ↑i * P15H.matrix E B i j = (∑ a ∈ E j, f a) / (2 * ↑B)
+P15H.split_delta.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) (yes : P15H.splitsAll E) : P15Q.delta (P15H.matrix E B) = 0
+P15H.unsplit_sq.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) (A : Finset I) (j : D) (hj : (E j ∩ A).card ≠ 2) :
+  1 / ↑B ^ 2 ≤ (∑ i, P15H.signing A ↑i * P15H.matrix E B i j) ^ 2
+P15H.upper_scale.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype D] [Nonempty D] [DecidableEq D] {Q : ℝ} [Fintype I]
+  {X : I → D → ℝ} (hx : P15X.Bounded X) (hQ : 0 < Q) :
+  P15Q.optimum X Q - 7 / 20 ≤ min (Q / (40 * √↑(Fintype.card D))) (1 / 32)
+P15H.yes_error.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype D] [Nonempty D] [DecidableEq D] {Q : ℝ} [DecidableEq I]
+  {E : D → Finset I} {B : ℕ} (h : P15H.FourFamily E B) (yes : P15H.splitsAll E) (hQ : 0 < Q) :
+  P15Q.optimum (P15H.matrix E B) Q = 7 / 20
+P15L.bank_energy.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} [DecidableEq D]
+  (hx : P15X.Bounded X) (y : D → ℝ) : ∑ l, P15X.dot (P15X.key X l) y ^ 2 ≤ 5 / 4 * ∑ j, y j ^ 2
+P15L.excess_lower {S Z N T u Q θ : ℝ} (hz : 0 < Z) (hz' : Z ≤ 2 * N) (hu : 0 ≤ u) (hq : 0 < Q) (ht : 0 ≤ θ)
+  (ht' : θ ≤ 1 / 16) (hm : min u Q ≤ 16 * (θ * u)) (hs : θ * u ^ 2 - 2 * θ ^ 2 * u ^ 2 ≤ |S|) (hT : T ≤ θ ^ 2 * u ^ 2) :
+  u * min u Q / (128 * N) ≤ (|S| / 2 - 7 / 5 * T) / Z
+P15L.item_energy.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} (hx : P15X.Bounded X)
+  (y : D → ℝ) : ∑ i, P15X.dot (X i) y ^ 2 ≤ 1 / 4 * ∑ j, y j ^ 2
+P15L.item_logit.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} (hx : P15X.Bounded X)
+  {y : D → ℝ} (hy : ∀ (j : D), |y j| ≤ 1) (i : I) : |P15X.dot (X i) y| ≤ 1 / 2
+P15L.linear_term.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (s : P15X.Row I D → ℝ) (y : D → ℝ) : ∑ l, s l * P15X.dot (P15X.key X l) y = P15X.dot (P15G.slope X (P15X.grouped s)) y
+P15L.logits_small.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] {X : I → D → ℝ}
+  (hx : P15X.Bounded X) {y : D → ℝ} (hy : ∀ (j : D), |y j| ≤ 1) (l : P15X.Row I D) : |P15X.dot (P15X.key X l) y| ≤ 1 / 2
+P15L.lower.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] [DecidableEq D] {X : I → D → ℝ}
+  {Q : ℝ} (hx : P15X.Bounded X) (hQ : 0 < Q) (f : P15X.Row I D → ℝ × ℝ) (hf : P15X.allowed f) :
+  ∃ ξ,
+    (∀ (i : I), |ξ i| = 1) ∧
+      ∃ y,
+        ∑ j, y j ^ 2 ≤ Q ^ 2 ∧
+          have u := √(∑ j, (∑ i, ξ i * X i j) ^ 2);
+          7 / 20 + u * min u Q / (128 * P15G.count I D) ≤
+            max |(P15X.output X y fun r => (f r).1) - P15X.output X y P15X.original|
+              |(P15X.output X y fun r => (f r).2) - P15X.output X y P15X.original|
+P15L.signed_witness.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} [Nonempty D]
+  [DecidableEq D] (hx : P15X.Bounded X) (s : P15X.Row I D → ℝ) (hs : ∀ (l : P15X.Row I D), |s l| = 1) {Q u : ℝ}
+  (hQ : 0 < Q) (hu : 0 ≤ u) (he : u ^ 2 = ∑ j, (∑ i, (P15X.grouped s).item i * X i j) ^ 2) :
+  ∃ y,
+    ∑ j, y j ^ 2 ≤ Q ^ 2 ∧
+      u * min u Q / (128 * P15G.count I D) ≤
+        (|P15X.score X (P15X.grouped s) y| / 2 - 7 / 5 * P15X.slack y) / P15X.den X y
+P15L.vector_den.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} (hx : P15X.Bounded X)
+  {y : D → ℝ} (hy : ∀ (j : D), |y j| ≤ 1) : P15X.den X y ≤ 2 * P15G.count I D
+P15L.vector_query.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ}
+  {σ : P15X.Choices I D} (hx : P15X.Bounded X) (hs : P15X.Binary σ) {Q u : ℝ} (hQ : 0 < Q) (hu : 0 ≤ u)
+  (he : u ^ 2 = ∑ j, (∑ i, σ.item i * X i j) ^ 2) :
+  ∃ y θ,
+    (∀ (j : D), |y j| ≤ 1) ∧
+      ∑ j, y j ^ 2 ≤ Q ^ 2 ∧
+        ∑ j, y j ^ 2 = θ ^ 2 * u ^ 2 ∧
+          0 ≤ θ ∧ θ ≤ 1 / 16 ∧ min u Q ≤ 16 * (θ * u) ∧ θ * u ^ 2 ≤ |P15X.score X σ 0 + P15X.dot (P15G.slope X σ) y|
+P15L.vector_remainder.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] {X : I → D → ℝ}
+  (hx : P15X.Bounded X) (s : P15X.Row I D → ℝ) (hs : ∀ (l : P15X.Row I D), |s l| = 1) {y : D → ℝ}
+  (hy : ∀ (j : D), |y j| ≤ 1) :
+  |P15X.score X (P15X.grouped s) y - (P15X.score X (P15X.grouped s) 0 + P15X.dot (P15G.slope X (P15X.grouped s)) y)| ≤
+    5 / 4 * ∑ j, y j ^ 2
+P15Q.compact_queries.{u_2} {D : Type u_2} [Fintype D] (Q : ℝ) : IsCompact (P15Q.queries D Q)
+P15Q.continuous_output.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] [Nonempty D]
+  (X : I → D → ℝ) (v : P15X.Row I D → ℝ) : Continuous fun y => P15X.output X y v
+P15Q.delta_attained.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) :
+  (∃ ξ, (∀ (i : I), |ξ i| = 1) ∧ P15Q.imbalance X ξ = P15Q.delta X) ∧
+    ∀ (ξ : I → ℝ), (∀ (i : I), |ξ i| = 1) → P15Q.delta X ≤ P15Q.imbalance X ξ
+P15Q.delta_nonneg.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) : 0 ≤ P15Q.delta X
+P15Q.minimizer_exists.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (Y : I → D → ℝ) :
+  ∃ ξ, P15Q.minimizes Y ξ
+P15Q.optimum_attained.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (Q : ℝ) :
+  (∃ f, P15X.allowed f ∧ P15Q.worst X Q f = P15Q.optimum X Q) ∧
+    ∀ (f : P15X.Row I D → ℝ × ℝ), P15X.allowed f → P15Q.optimum X Q ≤ P15Q.worst X Q f
+P15Q.promise_test.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty I] [Nonempty D]
+  [DecidableEq D] (X : I → D → ℝ) (hx : P15X.Bounded X) (Q η : ℝ) (hQ : 0 < Q) (hη : 0 < η)
+  (promise : P15Q.optimum X Q ≤ 7 / 20 ∨ 7 / 20 + η ≤ P15Q.optimum X Q) (ξ : I → ℝ)
+  (hm : P15Q.minimizes (P15U.rounded X (P15U.gridScale I D η)) ξ) :
+  P15U.imbalanceSq X ξ ≤ P15G.count I D * η / 5 ↔ P15Q.optimum X Q ≤ 7 / 20
+P15Q.quantitative.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] [DecidableEq D]
+  (X : I → D → ℝ) (hx : P15X.Bounded X) (Q : ℝ) (hQ : 0 < Q) :
+  P15Q.delta X * min (P15Q.delta X) Q / (128 * P15G.count I D) ≤ P15Q.optimum X Q - 7 / 20 ∧
+    P15Q.optimum X Q - 7 / 20 ≤ min (Q * P15Q.delta X) (5 * P15Q.delta X ^ 2 / 2) / P15G.count I D
+P15Q.worst_attained.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] [Nonempty D]
+  (X : I → D → ℝ) (Q : ℝ) (f : P15X.Row I D → ℝ × ℝ) :
+  (∃ y ∈ P15Q.queries D Q, P15Q.err X f y = P15Q.worst X Q f) ∧
+    ∀ y ∈ P15Q.queries D Q, P15Q.err X f y ≤ P15Q.worst X Q f
+P15S.Z_expand.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (b : ℝ) (y : D → ℝ) :
+  P15S.Z X b y - P15S.Z X 0 y = b * ∑ i, P15X.dot (X i) y + P15S.errSum X b y
+P15S.Z_shift.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) (y : D → ℝ) (hy : P15S.Small R y) :
+  |P15S.Z X b y - P15S.Z X 0 y| ≤ b * P15S.factor D R * P15S.Z X b y / 2
+P15S.align_hit.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b : ℝ}
+  {s : P15S.Sign I D} (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1) (hs : P15S.Units s) (r : D → ℝ)
+  (hr : ∀ (j : D), 0 ≤ r j) :
+  ∃ y, (∀ (j : D), |y j| = r j) ∧ b * P15S.linCost X (P15S.item s) r - P15S.errSum X b y ≤ |P15S.S X b s y|
+P15S.align_mass.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b : ℝ}
+  {s : P15S.Sign I D} (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1) (hs : P15S.Units s) (r : D → ℝ)
+  (hr : ∀ (j : D), 0 ≤ r j) : b * P15S.linCost X (P15S.item s) r ≤ ∑ j, |P15S.coeff X b (r j) s j|
+P15S.aligned.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (b : ℝ) (t : D → ℝ)
+  (s : P15S.Sign I D) :
+  ∑ j, P15S.anchor s j * Real.sinh (P15S.point X b t s j / 2) +
+      ∑ i, P15S.item s i * (b * P15X.dot (X i) (P15S.point X b t s)) =
+    ∑ j, |P15S.coeff X b (t j) s j|
+P15S.anchor_size.{u_1, u_2} {I : Type u_1} {D : Type u_2} {s : P15S.Sign I D} (hs : P15S.Units s) (j : D) :
+  P15S.anchor s j = 0 ∨ 2 ≤ |P15S.anchor s j|
+P15S.assignment_test.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] [Nonempty D]
+  {E : D → Finset I} {B : ℕ} {b R ε : ℝ} (h : P15H.FourFamily E B) (hb : 0 < b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R)
+  (hl : 96 * b ≤ ε / ↑B) {s : P15S.Sign (↥(P15H.used E)) D} (hs : P15S.Units s) :
+  ∃ A,
+    (P15S.item s = fun i => P15H.signing A ↑i) ∧
+      (ε * ↑(Fintype.card D) ≤ ↑{j | (E j ∩ A).card ≠ 2}.card →
+        ∃ y, P15S.Small R y ∧ ε / (96 * ↑B) * b * P15S.factor D R ≤ P15S.loss (P15H.matrix E B) b s y)
+P15S.binary_code.{u_1, u_2} {I : Type u_1} {D : Type u_2} (s : P15S.Sign I D) :
+  P15S.Units s ↔ ∀ (r : P15S.Row I D), P15S.code s r = 0 ∨ P15S.code s r = 1
+P15S.budget_Z.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (b : ℝ) (y : D → ℝ) :
+  P15S.budget y ≤ P15S.Z X b y / 4
+P15S.budget_ball.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {R : ℝ} [Nonempty D] (X : I → D → ℝ)
+  (b : ℝ) (y : D → ℝ) (hr : 0 ≤ R) (hy : P15S.Small R y) : P15S.budget y ≤ P15S.factor D R * P15S.Z X b y / 4
+P15S.cap_lower.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) (hb : 0 < b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) {ξ : I → ℝ} {v : ℝ} (hv : v ∈ P15S.caps X b R ξ) :
+  b * P15S.K X ξ R - 5 / 16 * b ^ 2 * P15S.factor D R ≤ v
+P15S.cap_upper.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) {ξ : I → ℝ} (hξ : ∀ (i : I), |ξ i| = 1) :
+  b * P15S.K X ξ R + 5 / 16 * b ^ 2 * P15S.factor D R ∈ P15S.caps X b R ξ
+P15S.coeff_bound.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {s : P15S.Sign I D}
+  {b t : ℝ} (hx : P15X.Bounded X) (hs : P15S.Units s) (ht : 0 ≤ t) (hb : 0 ≤ b) (hu : b ≤ 1) (j : D) :
+  b * t * |P15S.col X s j| ≤ |P15S.coeff X b t s j|
+P15S.col_bound.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {s : P15S.Sign I D}
+  (hx : P15X.Bounded X) (hs : P15S.Units s) (j : D) : |P15S.col X s j| ≤ 1 / 2
+P15S.compare_above.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ}
+  [Nonempty D] (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) (y : D → ℝ) (hy : P15S.Small R y)
+  {ξ : I → ℝ} (hξ : ∀ (i : I), |ξ i| = 1) {s : P15S.Sign I D}
+  (ha : |P15S.S X b s y| ≤ b * P15S.linCost X ξ y + P15S.errSum X b y) :
+  P15S.loss X b s y ≤ b * P15S.ratio X ξ y + 5 / 16 * b ^ 2 * P15S.factor D R
+P15S.compare_below.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ}
+  [Nonempty D] (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) (y : D → ℝ) (hy : P15S.Small R y)
+  {ξ : I → ℝ} (hξ : ∀ (i : I), |ξ i| = 1) {s : P15S.Sign I D}
+  (ha : b * P15S.linCost X ξ y - P15S.errSum X b y ≤ |P15S.S X b s y|) :
+  b * P15S.ratio X ξ y - 5 / 16 * b ^ 2 * P15S.factor D R ≤ P15S.loss X b s y
+P15S.cosh_nondec {z y : ℝ} (hz : 0 ≤ z) (hy : z ≤ y) : Real.cosh z ≤ Real.cosh y
+P15S.dc (x : ℝ) : HasDerivAt Real.cosh (Real.sinh x) x
+P15S.den_lower.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (b : ℝ) (y : D → ℝ) :
+  4 * (↑(Fintype.card D) + 2 * P15S.energy y) ≤ P15S.Z X b y
+P15S.dir_abs (a : ℝ) : |P15S.dir a| = 1
+P15S.dir_mul (a : ℝ) : a * P15S.dir a = |a|
+P15S.ds (x : ℝ) : HasDerivAt Real.sinh (Real.cosh x) x
+P15S.en_nonneg.{u_2} {D : Type u_2} [Fintype D] (y : D → ℝ) : 0 ≤ P15S.energy y
+P15S.encode.{u_1, u_2} {I : Type u_1} {D : Type u_2} {v : P15S.Row I D → ℝ}
+  (h : ∀ (r : P15S.Row I D), v r = 0 ∨ v r = 1) : ∃ s, P15S.Units s ∧ P15S.code s = v
+P15S.factor_le.{u_3} (D : Type u_3) [Fintype D] (R : ℝ) : P15S.factor D R ≤ 1
+P15S.factor_nn.{u_3} {R : ℝ} (D : Type u_3) [Fintype D] (hr : 0 ≤ R) : 0 ≤ P15S.factor D R
+P15S.first_order.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) (hb : 0 < b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) {ξ : I → ℝ} (hξ : ∀ (i : I), |ξ i| = 1) :
+  |P15S.optimum X b R ξ - b * P15S.K X ξ R| ≤ 5 / 16 * b ^ 2 * P15S.factor D R
+P15S.gap_witness.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) (hb : 0 < b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) (hn : ↑(Fintype.card I) ≤ 4 * ↑(Fintype.card D))
+  {s : P15S.Sign I D} (hs : P15S.Units s) {α : ℝ} (hl : 96 * b ≤ α)
+  (ha : α * ↑(Fintype.card D) ≤ ∑ j, |P15S.col X s j|) :
+  ∃ y, P15S.Small R y ∧ α / 96 * b * P15S.factor D R ≤ P15S.loss X b s y
+P15S.groupZ.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (b : ℝ) (y : D → ℝ) :
+  P15S.Z X b y = ∑ j, 4 * Real.cosh (y j / 2) + ∑ i, (Real.exp (b * P15X.dot (X i) y) + 1)
+P15S.grouped.{u_3, u_4} {I : Type u_3} {D : Type u_4} [Fintype I] [Fintype D] (f : P15S.Row I D → ℝ) :
+  ∑ r, f r =
+    ∑ j,
+        (f (Sum.inl (j, true, true)) + f (Sum.inl (j, true, false)) +
+          (f (Sum.inl (j, false, true)) + f (Sum.inl (j, false, false)))) +
+      ∑ i, (f (Sum.inr (i, true)) + f (Sum.inr (i, false)))
+P15S.half_sinh (u : ℝ) : Real.cosh u - 1 = 2 * Real.sinh (u / 2) ^ 2
+P15S.linear_abs.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (ξ : I → ℝ)
+  (y : D → ℝ) : |∑ i, ξ i * P15X.dot (X i) y| ≤ P15S.linCost X ξ y
+P15S.linear_size.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} (hx : P15X.Bounded X)
+  {ξ : I → ℝ} (hξ : ∀ (i : I), |ξ i| ≤ 1) (y : D → ℝ) : P15S.linCost X ξ y ≤ P15S.budget y
+P15S.loss_eq.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (b : ℝ)
+  (s : P15S.Sign I D) (y : D → ℝ) : P15S.loss X b s y = |P15S.S X b s y| / (2 * P15S.Z X b y)
+P15S.match_cost.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} (hx : P15X.Bounded X)
+  {ξ : I → ℝ} (hc : P15X.Balanced X ξ) (b : ℝ) (y : D → ℝ) :
+  |P15S.S X b (P15S.matching D ξ) y| ≤ ∑ j, P15X.phi (b * (y j / 2))
+P15S.match_expansion.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (ξ : I → ℝ)
+  (b : ℝ) (y : D → ℝ) :
+  P15S.S X b (P15S.matching D ξ) y = b * ∑ i, ξ i * P15X.dot (X i) y + ∑ i, ξ i * P15X.phi (b * P15X.dot (X i) y)
+P15S.match_major.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) {ξ : I → ℝ} (hξ : ∀ (i : I), |ξ i| = 1) (y : D → ℝ)
+  (hy : P15S.Small R y) : P15S.loss X b (P15S.matching D ξ) y ≤ b * P15S.ratio X ξ y + 5 / 16 * b ^ 2 * P15S.factor D R
+P15S.match_value.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {ξ : I → ℝ}
+  (hb : P15X.Balanced X ξ) (b : ℝ) (y : D → ℝ) :
+  P15S.S X b (P15S.matching D ξ) y = ∑ i, ξ i * P15X.phi (b * P15X.dot (X i) y)
+P15S.matching_units.{u_1, u_2} {I : Type u_1} {D : Type u_2} (ξ : I → ℝ) (h : ∀ (i : I), |ξ i| = 1) :
+  P15S.Units (P15S.matching D ξ)
+P15S.mirror_lower.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ}
+  [Nonempty D] (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) {s : P15S.Sign I D} (hs : P15S.Units s)
+  (r : D → ℝ) (hn : ∀ (j : D), 0 ≤ r j) (hy : P15S.Small R r) :
+  ∃ y, P15S.Small R y ∧ b * P15S.ratio X (P15S.item s) r - 5 / 16 * b ^ 2 * P15S.factor D R ≤ P15S.loss X b s y
+P15S.odd_rem.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {s : P15S.Sign I D} (X : I → D → ℝ)
+  (b : ℝ) (hs : P15S.Units s) (r : D → ℝ) :
+  |P15S.oddCost X b s (P15S.point X b r s) - ∑ j, |P15S.coeff X b (r j) s j|| ≤
+    (P15S.errSum X b (P15S.point X b r s) + P15S.errSum X b (-P15S.point X b r s)) / 2
+P15S.phi_budget.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) (y : D → ℝ) (hy : P15S.Small R y) :
+  ∑ i, P15X.phi (b * P15X.dot (X i) y) ≤ b ^ 2 * P15S.factor D R * P15S.Z X b y / 2
+P15S.phi_global {b : ℝ} (hb : 0 ≤ b) (hu : b ≤ 1) (z : ℝ) : P15X.phi (b * z) ≤ 2 * b ^ 2 * (Real.cosh z - 1)
+P15S.phi_items.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} (hx : P15X.Bounded X)
+  (b : ℝ) (y : D → ℝ) : ∑ i, P15X.phi (b * P15X.dot (X i) y) ≤ ∑ j, P15X.phi (b * (y j / 2))
+P15S.phi_sinh (b z : ℝ) : P15X.phi (b * z) ≤ 4 * Real.sinh (b * (|z| / 2)) ^ 2
+P15S.phi_small {b : ℝ} (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (z : ℝ) : P15X.phi (b * z) ≤ 2 * b ^ 2 * |z| * Real.sinh (|z| / 2)
+P15S.point_abs.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] (X : I → D → ℝ) (s : P15S.Sign I D) (b : ℝ)
+  (t : D → ℝ) (ht : ∀ (j : D), 0 ≤ t j) (j : D) : |P15S.point X b t s j| = t j
+P15S.positiveZ.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] (X : I → D → ℝ) (b : ℝ)
+  (y : D → ℝ) : 0 < P15S.Z X b y
+P15S.prod_sinh (x : ℝ) : 0 ≤ x * Real.sinh x
+P15S.pulse_Z.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {R : ℝ} (X : I → D → ℝ)
+  (hn : ↑(Fintype.card I) ≤ 4 * ↑(Fintype.card D)) (hr : 0 ≤ R) :
+  (P15S.Z X 0 fun x => P15S.factor D R) ≤ 24 * ↑(Fintype.card D)
+P15S.pulse_ratio.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {R : ℝ} [Nonempty D] (X : I → D → ℝ)
+  (hn : ↑(Fintype.card I) ≤ 4 * ↑(Fintype.card D)) (hr : 0 ≤ R) (s : P15S.Sign I D) {α : ℝ} (hp : 0 ≤ α)
+  (ha : α * ↑(Fintype.card D) ≤ ∑ j, |P15S.col X s j|) :
+  α / 48 * P15S.factor D R ≤ P15S.ratio X (P15S.item s) fun x => P15S.factor D R
+P15S.pulse_small.{u_3} {R : ℝ} (D : Type u_3) [Fintype D] [Nonempty D] (hr : 0 ≤ R) :
+  P15S.Small R fun x => P15S.factor D R
+P15S.ratio_abs.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (ξ : I → ℝ)
+  (y : D → ℝ) : P15S.ratio X ξ y = P15S.ratio X ξ fun j => |y j|
+P15S.ratio_le_K.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {R : ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) {ξ : I → ℝ} (hξ : ∀ (i : I), |ξ i| = 1) {y : D → ℝ} (hy : P15S.Small R y) :
+  P15S.ratio X ξ y ≤ P15S.K X ξ R
+P15S.ratio_lower.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (ξ : I → ℝ)
+  (y : D → ℝ) : 0 ≤ P15S.ratio X ξ y
+P15S.ratio_upper.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) {ξ : I → ℝ} (hξ : ∀ (i : I), |ξ i| = 1) (y : D → ℝ) : P15S.ratio X ξ y ≤ 1 / 8
+P15S.reflected.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (b : ℝ)
+  (s : P15S.Sign I D) (y : D → ℝ) :
+  P15S.oddCost X b s y =
+    ∑ j, P15S.anchor s j * Real.sinh (y j / 2) + ∑ i, P15S.item s i * Real.sinh (b * P15X.dot (X i) y)
+P15S.replace_den.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) (y : D → ℝ) (hy : P15S.Small R y) {ξ : I → ℝ}
+  (hξ : ∀ (i : I), |ξ i| = 1) :
+  |b * P15S.linCost X ξ y / (2 * P15S.Z X b y) - b * P15S.ratio X ξ y| ≤ b ^ 2 * P15S.factor D R / 16
+P15S.replace_score.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ}
+  [Nonempty D] (hx : P15X.Bounded X) (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) (y : D → ℝ) (hy : P15S.Small R y) :
+  P15S.errSum X b y / (2 * P15S.Z X b y) ≤ b ^ 2 * P15S.factor D R / 4
+P15S.residual_identity.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (b : ℝ)
+  (t : D → ℝ) (s : P15S.Sign I D) :
+  P15S.oddCost X b s (P15S.point X b t s) - ∑ j, |P15S.coeff X b (t j) s j| =
+    ∑ i, P15S.item s i * (Real.sinh (b * P15X.dot (X i) (P15S.point X b t s)) - b * P15X.dot (X i) (P15S.point X b t s))
+P15S.self_sinh {x : ℝ} (h : 0 ≤ x) : x ≤ Real.sinh x
+P15S.shift_base.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b : ℝ}
+  (hx : P15X.Bounded X) (hb : 0 ≤ b) (y : D → ℝ) : |P15S.Z X b y - P15S.Z X 0 y| ≤ b * P15S.budget y + P15S.errSum X b y
+P15S.sinh_bound {x : ℝ} (h : 0 ≤ x) : Real.sinh x ≤ x * Real.cosh x
+P15S.sinh_rem (x : ℝ) : |Real.sinh x - x| ≤ (P15X.phi x + P15X.phi (-x)) / 2
+P15S.sinh_scale {x b : ℝ} (hx : 0 ≤ x) (hb : 0 ≤ b) (hu : b ≤ 1) : Real.sinh (b * x) ≤ b * Real.sinh x
+P15S.small_neg.{u_2} {D : Type u_2} [Fintype D] {R : ℝ} {y : D → ℝ} (hy : P15S.Small R y) : P15S.Small R (-y)
+P15S.small_zero.{u_3} (D : Type u_3) [Fintype D] (R : ℝ) : P15S.Small R 0
+P15S.splitting_no.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] [Nonempty D] {E : D → Finset I}
+  {B : ℕ} {b R ε : ℝ} (h : P15H.FourFamily E B) (no : P15H.failsFraction E ε) (hb : 0 < b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R)
+  (hl : 96 * b ≤ ε / ↑B) {s : P15S.Sign (↥(P15H.used E)) D} (hs : P15S.Units s) :
+  ∃ y, P15S.Small R y ∧ ε / (96 * ↑B) * b * P15S.factor D R ≤ P15S.loss (P15H.matrix E B) b s y
+P15S.splitting_yes.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] [Nonempty D] {E : D → Finset I}
+  {B : ℕ} {b R : ℝ} (h : P15H.FourFamily E B) (yes : P15H.splitsAll E) (hb : 0 < b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) :
+  ∃ s, P15S.Units s ∧ ∀ (y : D → ℝ), P15S.Small R y → P15S.loss (P15H.matrix E B) b s y ≤ b ^ 2 * P15S.factor D R / 4
+P15S.test_nonempty.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (ξ : I → ℝ)
+  (R : ℝ) : (P15S.tests X ξ R).Nonempty
+P15S.total_bad.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ} {ε : ℝ}
+  (h : P15H.FourFamily E B) (s : P15S.Sign (↥(P15H.used E)) D) (A : Finset I)
+  (hi : P15S.item s = fun i => P15H.signing A ↑i) (ha : ε * ↑(Fintype.card D) ≤ ↑{j | (E j ∩ A).card ≠ 2}.card) :
+  ε / ↑B * ↑(Fintype.card D) ≤ ∑ j, |P15S.col (P15H.matrix E B) s j|
+P15S.total_ball.{u_2} {D : Type u_2} [Fintype D] {b R : ℝ} (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (y : D → ℝ) (hr : 0 ≤ R)
+  (hy : ∑ j, y j ^ 2 ≤ R ^ 2) : ∑ j, P15X.phi (b * (y j / 2)) ≤ b ^ 2 * R * √(P15S.energy y)
+P15S.total_global.{u_2} {D : Type u_2} [Fintype D] {b : ℝ} (hb : 0 ≤ b) (hu : b ≤ 1) (y : D → ℝ) :
+  ∑ j, P15X.phi (b * (y j / 2)) ≤ 4 * b ^ 2 * P15S.energy y
+P15S.yes_bound.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] {X : I → D → ℝ} {b R : ℝ} [Nonempty D]
+  (hx : P15X.Bounded X) {ξ : I → ℝ} (hc : P15X.Balanced X ξ) (hb : 0 ≤ b) (hu : b ≤ 1 / 2) (hr : 0 ≤ R) (y : D → ℝ)
+  (hy : ∑ j, y j ^ 2 ≤ R ^ 2) : P15S.loss X b (P15S.matching D ξ) y ≤ b ^ 2 * P15S.factor D R / 4
+P15U.accepted_upper.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] [DecidableEq D]
+  (X : I → D → ℝ) (hx : P15X.Bounded X) (Q : ℝ) (hQ : 0 < Q) (η : ℝ) (ξ : I → ℝ) (hs : ∀ (i : I), |ξ i| = 1)
+  (htest : P15U.imbalanceSq X ξ ≤ P15G.count I D * η / 5) :
+  have f := P15X.words (P15X.expanded (P15X.witness D ξ));
+  P15X.allowed f ∧
+    ∀ (y : D → ℝ),
+      ∑ j, y j ^ 2 ≤ Q ^ 2 →
+        max |(P15X.output X y fun r => (f r).1) - P15X.output X y P15X.original|
+            |(P15X.output X y fun r => (f r).2) - P15X.output X y P15X.original| ≤
+          7 / 20 + η / 2
+P15U.column_rounding.{u_1} {I : Type u_1} [Fintype I] (x a ξ : I → ℝ) (M : ℝ) (h : ∀ (i : I), |M * x i - a i| ≤ 1 / 2)
+  (hs : ∀ (i : I), |ξ i| = 1) : (M * ∑ i, ξ i * x i - ∑ i, ξ i * a i) ^ 2 ≤ (↑(Fintype.card I) / 2) ^ 2
+P15U.cosh_quadratic (t : ℝ) : t ^ 2 / 2 ≤ Real.cosh t - 1
+P15U.den_lower.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (y : D → ℝ) :
+  P15G.count I D / 2 ≤ P15X.den X y
+P15U.error_eq.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] [DecidableEq D]
+  (X : I → D → ℝ) (s : P15X.Row I D → ℝ) (y : D → ℝ) :
+  max |(P15X.output X y fun r => (P15X.words s r).1) - P15X.output X y P15X.original|
+      |(P15X.output X y fun r => (P15X.words s r).2) - P15X.output X y P15X.original| =
+    7 / 20 + (|P15X.score X (P15X.grouped s) y| / 2 - 7 / 5 * P15X.slack y) / P15X.den X y
+P15U.excess_upper {Z T S N Q u r : ℝ} (hz : 0 < Z) (hn : 0 < N) (hden : N / 2 ≤ Z) (hu : 0 ≤ u) (hr : 0 ≤ r)
+  (hq : r ≤ Q) (ht : r ^ 2 / 8 ≤ T) (hs : |S| ≤ u * r + 2 * T) :
+  (|S| / 2 - 7 / 5 * T) / Z ≤ min (Q * u) (5 * u ^ 2 / 2) / N
+P15U.gridScale_bound.{u_3, u_4} (I : Type u_3) (D : Type u_4) [Fintype I] [Fintype D] [Nonempty I] [Nonempty D] (η : ℝ)
+  (hη : 0 < η) :
+  0 < ↑(P15U.gridScale I D η) ∧
+    5 * ↑(Fintype.card D) * ↑(Fintype.card I) ^ 2 ≤ ↑(P15U.gridScale I D η) ^ 2 * (P15G.count I D * η)
+P15U.grouped_eq.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] (X : I → D → ℝ)
+  (σ : P15X.Choices I D) (y : D → ℝ) :
+  max |(P15X.den X y + P15X.score X σ y) / (2 * P15X.den X y) - P15X.num X y / P15X.den X y|
+      |(P15X.den X y - P15X.score X σ y) / (2 * P15X.den X y) - P15X.num X y / P15X.den X y| =
+    7 / 20 + (|P15X.score X σ y| / 2 - 7 / 5 * P15X.slack y) / P15X.den X y
+P15U.max_coordinate (a b : ℝ) (ha : 0 ≤ a) : max |a + b| |a - b| = a + |b|
+P15U.rounded_complete.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] [DecidableEq D]
+  [Nonempty I] (X : I → D → ℝ) (hx : P15X.Bounded X) (Q : ℝ) (hQ : 0 < Q) (η : ℝ) (hη : 0 < η) (ξ : I → ℝ)
+  (hs : ∀ (i : I), |ξ i| = 1)
+  (hbest :
+    ∀ (χ : I → ℝ),
+      (∀ (i : I), |χ i| = 1) →
+        P15U.imbalanceSq (P15U.rounded X (P15U.gridScale I D η)) ξ ≤
+          P15U.imbalanceSq (P15U.rounded X (P15U.gridScale I D η)) χ)
+  (hyes : ∃ f, P15X.allowed f ∧ ∀ (y : D → ℝ), ∑ j, y j ^ 2 ≤ Q ^ 2 → P15X.acceptable X f y) :
+  P15U.imbalanceSq X ξ ≤ P15G.count I D * η / 5
+P15U.rounding_transfer.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X A : I → D → ℝ) (M : ℝ)
+  (hr : ∀ (i : I) (j : D), |M * X i j - A i j| ≤ 1 / 2) (ξ : I → ℝ) (hs : ∀ (i : I), |ξ i| = 1)
+  (hbest : ∀ (χ : I → ℝ), (∀ (i : I), |χ i| = 1) → P15U.imbalanceSq A ξ ≤ P15U.imbalanceSq A χ)
+  (hex : ∃ χ, P15X.Balanced X χ) : M ^ 2 * P15U.imbalanceSq X ξ ≤ ↑(Fintype.card D) * ↑(Fintype.card I) ^ 2
+P15U.slack_lower.{u_2} {D : Type u_2} [Fintype D] (y : D → ℝ) : (∑ j, y j ^ 2) / 8 ≤ P15X.slack y
+P15U.upper.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] [DecidableEq D] (X : I → D → ℝ)
+  (hx : P15X.Bounded X) (Q : ℝ) (hQ : 0 < Q) (ξ : I → ℝ) (hξ : ∀ (i : I), |ξ i| = 1) :
+  ∃ f,
+    P15X.allowed f ∧
+      ∀ (y : D → ℝ),
+        ∑ j, y j ^ 2 ≤ Q ^ 2 →
+          have u := √(∑ j, (∑ i, ξ i * X i j) ^ 2);
+          max |(P15X.output X y fun r => (f r).1) - P15X.output X y P15X.original|
+              |(P15X.output X y fun r => (f r).2) - P15X.output X y P15X.original| ≤
+            7 / 20 + min (Q * u) (5 * u ^ 2 / 2) / P15G.count I D
+P15U.witness_score_bound.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ)
+  (hx : P15X.Bounded X) (ξ : I → ℝ) (hξ : ∀ (i : I), |ξ i| = 1) (y : D → ℝ) :
+  |P15X.score X (P15X.witness D ξ) y| ≤ √(∑ j, (∑ i, ξ i * X i j) ^ 2) * √(∑ j, y j ^ 2) + 2 * P15X.slack y
+P15U.witness_score_linear.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (ξ : I → ℝ)
+  (y : D → ℝ) :
+  P15X.score X (P15X.witness D ξ) y = P15X.dot (fun j => ∑ i, ξ i * X i j) y + ∑ i, ξ i * P15X.phi (P15X.dot (X i) y)
+P15U.witness_upper.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] (X : I → D → ℝ)
+  (hx : P15X.Bounded X) (ξ : I → ℝ) (hξ : ∀ (i : I), |ξ i| = 1) (Q : ℝ) (hQ : 0 < Q) (y : D → ℝ)
+  (hy : ∑ j, y j ^ 2 ≤ Q ^ 2) :
+  have u := √(∑ j, (∑ i, ξ i * X i j) ^ 2);
+  (|P15X.score X (P15X.witness D ξ) y| / 2 - 7 / 5 * P15X.slack y) / P15X.den X y ≤
+    min (Q * u) (5 * u ^ 2 / 2) / P15G.count I D
+P15X.acceptable_iff.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (s : P15X.Row I D → ℝ) (y : D → ℝ) : P15X.acceptable X (P15X.words s) y ↔ P15X.Fits X (P15X.grouped s) y
+P15X.allowed_words.{u_1, u_2} {I : Type u_1} {D : Type u_2} (f : P15X.Row I D → ℝ × ℝ) (hf : P15X.allowed f) :
+  ∃ s, (∀ (r : P15X.Row I D), |s r| = 1) ∧ f = P15X.words s
+P15X.axis_squared.{u_2} {D : Type u_2} [Fintype D] [DecidableEq D] (j : D) (t : ℝ) : ∑ k, P15X.axis j t k ^ 2 = t ^ 2
+P15X.balance_of_axis.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] [Nonempty D]
+  (X : I → D → ℝ) (hx : P15X.Bounded X) (σ : P15X.Choices I D) (hσ : P15X.Binary σ)
+  (hf : ∀ (j : D), ∀ᶠ (t : ℝ) in nhds 0, P15X.Fits X σ (P15X.axis j t)) : P15X.Balanced X σ.item
+P15X.balance_of_ball.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] (X : I → D → ℝ)
+  (hx : P15X.Bounded X) (σ : P15X.Choices I D) (hσ : P15X.Binary σ) (R : ℝ) (hR : 0 < R)
+  (hf : ∀ (y : D → ℝ), ∑ j, y j ^ 2 ≤ R ^ 2 → P15X.Fits X σ y) : P15X.Balanced X σ.item
+P15X.bits_cast.{u_1} {I : Type u_1} [Fintype I] (b : I → Bool) (x : I → ℚ) :
+  ∑ i, P15X.signedBit (b i) * ↑(x i) = ↑(∑ i, if b i = true then x i else -x i)
+P15X.cut_iff.{u_1} {I : Type u_1} [Fintype I] [DecidableEq I] (a : I → ℕ) (s : Finset I) :
+  ∑ i, P15X.signedCut s i * ↑(a i) = 0 ↔ ∑ i ∈ s, a i = ∑ i ∈ sᶜ, a i
+P15X.den_pos.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] (X : I → D → ℝ) (y : D → ℝ) :
+  0 < P15X.den X y
+P15X.dot_axis.{u_2} {D : Type u_2} [Fintype D] [DecidableEq D] (x : D → ℝ) (j : D) (t : ℝ) :
+  P15X.dot x (P15X.axis j t) = x j * t
+P15X.expanded_binary.{u_1, u_2} {I : Type u_1} {D : Type u_2} (σ : P15X.Choices I D) (hσ : P15X.Binary σ)
+  (r : P15X.Row I D) : |P15X.expanded σ r| = 1
+P15X.feasible_iff.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] (X : I → D → ℝ)
+  (hx : P15X.Bounded X) (R : ℝ) (hR : 0 < R) :
+  (∃ σ, P15X.Binary σ ∧ ∀ (y : D → ℝ), ∑ j, y j ^ 2 ≤ R ^ 2 → P15X.Fits X σ y) ↔ ∃ ξ, P15X.Balanced X ξ
+P15X.fits_iff.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] (X : I → D → ℝ)
+  (σ : P15X.Choices I D) (y : D → ℝ) : P15X.Fits X σ y ↔ |P15X.score X σ y| ≤ 14 / 5 * P15X.slack y
+P15X.grouped_binary.{u_1, u_2} {I : Type u_1} {D : Type u_2} (s : P15X.Row I D → ℝ)
+  (hs : ∀ (r : P15X.Row I D), |s r| = 1) : P15X.Binary (P15X.grouped s)
+P15X.grouped_expanded.{u_1, u_2} {I : Type u_1} {D : Type u_2} (σ : P15X.Choices I D) :
+  P15X.grouped (P15X.expanded σ) = σ
+P15X.key_squared.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (hx : P15X.Bounded X) (r : P15X.Row I D) : ∑ j, P15X.key X r j ^ 2 ≤ (1 / 2) ^ 2
+P15X.num_eq.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (y : D → ℝ) :
+  P15X.num X y = 3 / 20 * P15X.den X y + 7 / 5 * P15X.slack y
+P15X.num_half.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (y : D → ℝ) :
+  P15X.num X y ≤ 1 / 2 * P15X.den X y
+P15X.output_minus.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (s : P15X.Row I D → ℝ) (y : D → ℝ) :
+  (P15X.output X y fun r => (P15X.words s r).2) = (P15X.den X y - P15X.score X (P15X.grouped s) y) / (2 * P15X.den X y)
+P15X.output_original.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (y : D → ℝ) : P15X.output X y P15X.original = P15X.num X y / P15X.den X y
+P15X.output_plus.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (s : P15X.Row I D → ℝ) (y : D → ℝ) :
+  (P15X.output X y fun r => (P15X.words s r).1) = (P15X.den X y + P15X.score X (P15X.grouped s) y) / (2 * P15X.den X y)
+P15X.partition_iff.{u_1} {I : Type u_1} [Fintype I] [Nonempty I] [DecidableEq I] (a : I → ℕ) (ha : ∀ (i : I), 0 < a i)
+  (R : ℝ) (hR : 0 < R) :
+  (∃ f, P15X.allowed f ∧ ∀ (y : Unit → ℝ), ∑ j, y j ^ 2 ≤ R ^ 2 → P15X.acceptable (P15X.scalarKeys a) f y) ↔
+    P15X.EqualParts a
+P15X.phi_dot.{u_2} {D : Type u_2} [Fintype D] (x y : D → ℝ) (hn : ∀ (j : D), 0 ≤ x j) (hr : ∑ j, x j ≤ 1 / 2) :
+  P15X.phi (P15X.dot x y) ≤ ∑ j, 2 * x j * P15X.phi (y j / 2)
+P15X.phi_nonneg (t : ℝ) : 0 ≤ P15X.phi t
+P15X.phi_sum.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (hx : P15X.Bounded X)
+  (y : D → ℝ) : ∑ i, P15X.phi (P15X.dot (X i) y) ≤ 2 * P15X.slack y
+P15X.rational_iff.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] [Nonempty D]
+  (X : I → D → ℚ) (hx : P15X.Bounded fun i j => ↑(X i j)) (R : ℝ) (hR : 0 < R) :
+  (∃ f, P15X.allowed f ∧ ∀ (y : D → ℝ), ∑ j, y j ^ 2 ≤ R ^ 2 → P15X.acceptable (fun i j => ↑(X i j)) f y) ↔
+    ∃ b, ∀ (j : D), (∑ i, if b i = true then X i j else -X i j) = 0
+P15X.row_count.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] :
+  Fintype.card (P15X.Row I D) = 20 * Fintype.card D + 2 * Fintype.card I
+P15X.row_feasible_iff.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] [Nonempty D]
+  (X : I → D → ℝ) (hx : P15X.Bounded X) (R : ℝ) (hR : 0 < R) :
+  (∃ f, P15X.allowed f ∧ ∀ (y : D → ℝ), ∑ j, y j ^ 2 ≤ R ^ 2 → P15X.acceptable X f y) ↔ ∃ ξ, P15X.Balanced X ξ
+P15X.scalarKeys_bounded.{u_1} {I : Type u_1} [Fintype I] [Nonempty I] (a : I → ℕ) (ha : ∀ (i : I), 0 < a i) :
+  P15X.Bounded (P15X.scalarKeys a)
+P15X.scalarKeys_rat.{u_1} {I : Type u_1} [Fintype I] (a : I → ℕ) (i : I) (j : Unit) :
+  P15X.scalarKeys a i j = ↑(↑(a i) / (2 * ∑ l, ↑(a l)))
+P15X.score_deriv.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (σ : P15X.Choices I D) (j : D) :
+  HasDerivAt (fun t => P15X.score X σ (P15X.axis j t)) (P15X.anchorSlope σ j + ∑ i, σ.item i * X i j) 0
+P15X.score_forced.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] [Nonempty D]
+  (X : I → D → ℝ) (σ : P15X.Choices I D) (j : D) (hf : ∀ᶠ (t : ℝ) in nhds 0, P15X.Fits X σ (P15X.axis j t)) :
+  P15X.anchorSlope σ j + ∑ i, σ.item i * X i j = 0
+P15X.slack_axis.{u_2} {D : Type u_2} [Fintype D] [DecidableEq D] (j : D) (t : ℝ) :
+  P15X.slack (P15X.axis j t) = (Real.exp (t / 2) + Real.exp (-(t / 2))) / 2 - 1
+P15X.slack_deriv.{u_2} {D : Type u_2} [Fintype D] [DecidableEq D] (j : D) :
+  HasDerivAt (fun t => P15X.slack (P15X.axis j t)) 0 0
+P15X.sum_rows.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (f : P15X.Row I D → ℝ) :
+  ∑ r, f r =
+    ∑ j,
+        (f (P15X.plus j true) + f (P15X.plus j false) + (f (P15X.minus j true) + f (P15X.minus j false)) +
+          ∑ b, f (P15X.idle j b)) +
+      ∑ i, (f (P15X.itemRow i) + f (P15X.partnerRow i))
+P15X.sum_weights.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (y : D → ℝ) : ∑ r, P15X.weight X y r = P15X.den X y
+P15X.weighted_original.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (y : D → ℝ) : P15X.weighted X y P15X.original = P15X.num X y
+P15X.weighted_score.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [DecidableEq D] (X : I → D → ℝ)
+  (y : D → ℝ) (s : P15X.Row I D → ℝ) : P15X.weighted X y s = P15X.score X (P15X.grouped s) y
+P15X.witness_binary.{u_1, u_3} {I : Type u_1} (D : Type u_3) (ξ : I → ℝ) (hξ : ∀ (i : I), |ξ i| = 1) :
+  P15X.Binary (P15X.witness D ξ)
+P15X.witness_fits.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] [Nonempty D] (X : I → D → ℝ)
+  (hx : P15X.Bounded X) (ξ : I → ℝ) (hξ : P15X.Balanced X ξ) (y : D → ℝ) : P15X.Fits X (P15X.witness D ξ) y
+P15X.witness_score.{u_1, u_2} {I : Type u_1} {D : Type u_2} [Fintype I] [Fintype D] (X : I → D → ℝ) (ξ : I → ℝ)
+  (hξ : P15X.Balanced X ξ) (y : D → ℝ) : P15X.score X (P15X.witness D ξ) y = ∑ i, ξ i * P15X.phi (P15X.dot (X i) y)
+P15X.words_allowed.{u_1, u_2} {I : Type u_1} {D : Type u_2} (s : P15X.Row I D → ℝ)
+  (hs : ∀ (r : P15X.Row I D), |s r| = 1) : P15X.allowed (P15X.words s)
+P15F.assignment_bound.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] [Nonempty D]
+  {E : D → Finset I} {B : ℕ} {h c ε : ℝ} (fam : P15H.FourFamily E B) (z : I → P15F.Block) (hc : 0 < c)
+  (hcε : c ^ 2 ≤ ε / ↑B) (hh : 0 < h) (hs : 32 * ↑B * h ^ 2 ≤ 1) (hr : 12 * ↑B * h ≤ c)
+  (ha : ε * ↑(Fintype.card D) ≤ ↑{j | (E j ∩ P15F.extract E fun i => (z i).first).card ≠ 2}.card) :
+  ∃ u v y, P15F.lengthSq E u v y = 1 ∧ P15F.threshold E c h ≤ P15F.loss E z h u v y
+P15F.block_bound (z : P15F.Block) {h u v t : ℝ} (hs : P15F.scoresSq h u v t ≤ 1 / 4) :
+  |P15F.blockNum z h u v t - 3 / 4 * P15F.blockMass h u v t - P15F.offset z - h * P15F.linear z u v t| ≤
+    3 / 4 * P15F.scoresSq h u v t
+P15F.block_gap (z : P15F.Block) : P15F.signed z ≠ P15F.castVote z.first → 1 ≤ P15F.cost z
+P15F.block_range {h u v t : ℝ} (hs : P15F.scoresSq h u v t ≤ 1 / 4) :
+  2 ≤ P15F.blockMass h u v t ∧ P15F.blockMass h u v t ≤ 8
+P15F.block_zero (z : P15F.Block) :
+  P15F.offset z = 0 ∧ P15F.pair z = 0 ↔ z.first ≠ z.second ∧ z.third = true ∧ z.fourth = true
+P15F.charge_energy.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  {ε : ℝ} (h : P15H.FourFamily E B) {A : Finset I} {p x : I → ℝ} (hp : ∀ (i : I), 0 ≤ p i)
+  (hc : ∀ i ∈ P15H.used E, x i ≠ P15H.signing A i → 1 ≤ p i)
+  (ha : ε * ↑(Fintype.card D) ≤ ↑{j | (E j ∩ A).card ≠ 2}.card) : ε * ↑(Fintype.card D) / ↑B ≤ P15F.energy E p x
+P15F.charge_one.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) {A : Finset I} {p x : I → ℝ} (hp : ∀ (i : I), 0 ≤ p i)
+  (hc : ∀ i ∈ P15H.used E, x i ≠ P15H.signing A i → 1 ≤ p i) (j : D) (hj : (E j ∩ A).card ≠ 2) :
+  1 ≤ ∑ i ∈ E j, p i + (∑ i ∈ E j, x i) ^ 2 / 4
+P15F.charge_total.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) {A : Finset I} {p x : I → ℝ} (hp : ∀ (i : I), 0 ≤ p i)
+  (hc : ∀ i ∈ P15H.used E, x i ≠ P15H.signing A i → 1 ≤ p i) :
+  ↑{j | (E j ∩ A).card ≠ 2}.card ≤ ↑B * ∑ i ∈ P15H.used E, p i + (∑ j, (∑ i ∈ E j, x i) ^ 2) / 4
+P15F.count_bounds.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  [Nonempty D] (fam : P15H.FourFamily E B) : 0 < P15F.rowCount E ∧ P15F.rowCount E ≤ 16 * ↑(Fintype.card D)
+P15F.decode.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] [Nonempty D] {E : D → Finset I} {B : ℕ}
+  {h c ε : ℝ} (fam : P15H.FourFamily E B) (z : I → P15F.Block) (hc : 0 < c) (hcε : c ^ 2 ≤ ε / ↑B) (hc1 : c ≤ 1)
+  (hh : 0 < h) (hr : 192 * ↑B * h < c)
+  (good :
+    ∀ (u v : I → ℝ) (y : D → ℝ),
+      P15F.lengthSq E u v y = 1 → P15F.loss E z h u v y ≤ √(P15F.rowCount E) * P15F.budget E B h) :
+  ↑{j | (E j ∩ P15F.extract E fun i => (z i).first).card ≠ 2}.card < ε * ↑(Fintype.card D)
+P15F.exp_range {x : ℝ} (hx : |x| ≤ 1 / 2) : 1 / 2 ≤ Real.exp x ∧ Real.exp x ≤ 2
+P15F.extract_sign.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] (E : D → Finset I) (f : I → Bool)
+  {i : I} (hi : i ∈ P15H.used E) : P15H.signing (P15F.extract E f) i = P15F.castVote (f i)
+P15F.four_assignment.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  {ε : ℝ} (h : P15H.FourFamily E B) (z : I → P15F.Block)
+  (ha : ε * ↑(Fintype.card D) ≤ ↑{j | (E j ∩ P15F.extract E fun i => (z i).first).card ≠ 2}.card) :
+  ε * ↑(Fintype.card D) / ↑B ≤ P15F.energy4 E z
+P15F.four_gradient.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] (E : D → Finset I)
+  (z : I → P15F.Block) (u v : I → ℝ) (y : D → ℝ) :
+  ∑ i ∈ P15H.used E, P15F.linear (z i) (u i) (v i) (P15F.projection E y i) =
+    ∑ i ∈ P15H.used E, (P15F.offset (z i) * u i + P15F.pair (z i) * v i) + ∑ j, P15F.coordinate E z j * y j
+P15F.four_no.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ} {ε : ℝ}
+  (h : P15H.FourFamily E B) (no : P15H.failsFraction E ε) (z : I → P15F.Block) :
+  ε * ↑(Fintype.card D) / ↑B ≤ P15F.energy4 E z
+P15F.four_yes.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) (yes : P15H.splitsAll E) :
+  ∃ z,
+    ∑ i ∈ P15H.used E, P15F.offset (z i) = 0 ∧
+      P15F.energy4 E z = 0 ∧
+        ∀ (u v : I → ℝ) (y : D → ℝ), ∑ i ∈ P15H.used E, P15F.linear (z i) (u i) (v i) (P15F.projection E y i) = 0
+P15F.gap_witness.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  {h c : ℝ} [Nonempty D] (fam : P15H.FourFamily E B) (z : I → P15F.Block) (hc : 0 < c) (hh : 0 < h)
+  (hs : 32 * ↑B * h ^ 2 ≤ 1) (hr : 12 * ↑B * h ≤ c) (he : c ^ 2 * ↑(Fintype.card D) ≤ P15F.energy4 E z) :
+  ∃ u v y, P15F.lengthSq E u v y = 1 ∧ h * c * √↑(Fintype.card D) / (4 * P15F.rowCount E) ≤ P15F.loss E z h u v y
+P15F.gradient_self.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] (E : D → Finset I)
+  (z : I → P15F.Block) :
+  ∑ i ∈ P15H.used E,
+      P15F.linear (z i) (P15F.offset (z i)) (P15F.pair (z i)) (P15F.projection E (P15F.coordinate E z) i) =
+    P15F.energy4 E z
+P15F.incidence_bound.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) {p : I → ℝ} (hp : ∀ (i : I), 0 ≤ p i) : ∑ j, ∑ i ∈ E j, p i ≤ ↑B * ∑ i ∈ P15H.used E, p i
+P15F.incidence_exchange.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] (E : D → Finset I)
+  (f : I → D → ℝ) : ∑ j, ∑ i ∈ E j, f i j = ∑ i ∈ P15H.used E, ∑ j with i ∈ E j, f i j
+P15F.linear_formula (z : P15F.Block) (u v y : ℝ) :
+  P15F.linear z u v y = P15F.offset z * u + P15F.pair z * v + P15F.signed z * y
+P15F.long_assignment.{u_1, u_2} {a b : ℕ} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I}
+  {B : ℕ} {ε : ℝ} (h : P15H.FourFamily E B) (z : I → P15F.LongBlock a b)
+  (ha : ε * ↑(Fintype.card D) ≤ ↑{j | (E j ∩ P15F.extract E fun i => (z i).first).card ≠ 2}.card) :
+  ε * ↑(Fintype.card D) / ↑B ≤ P15F.longEnergy E z
+P15F.long_gap {a b : ℕ} (z : P15F.LongBlock a b) : P15F.longSign z ≠ P15F.castVote z.first → 1 ≤ P15F.longCost z
+P15F.long_no.{u_1, u_2} {a b : ℕ} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  {ε : ℝ} (h : P15H.FourFamily E B) (no : P15H.failsFraction E ε) (z : I → P15F.LongBlock a b) :
+  ε * ↑(Fintype.card D) / ↑B ≤ P15F.longEnergy E z
+P15F.long_nonneg {a b : ℕ} (z : P15F.LongBlock a b) : 0 ≤ P15F.longCost z
+P15F.long_offset {a b : ℕ} (z : P15F.LongBlock a b) :
+  P15F.longOffset z = ↑(P15F.total z) - ↑(4 + z.xs.length + z.ys.length) * P15F.original a b
+P15F.long_realize.{u_1} {I : Type u_1} [DecidableEq I] (a b : ℕ) (A : Finset I) (i : I) :
+  P15F.longOffset (P15F.longChoose a b A i) = 0 ∧
+    P15F.longCost (P15F.longChoose a b A i) = 0 ∧ P15F.longSign (P15F.longChoose a b A i) = P15H.signing A i
+P15F.long_valid {a b : ℕ} (z : P15F.LongBlock a b) (h : P15F.longCost z < 1) : z.first ≠ z.second ∧ z.left ≠ z.right
+P15F.long_yes.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) (yes : P15H.splitsAll E) (a b : ℕ) :
+  ∃ z, ∑ i ∈ P15H.used E, P15F.longOffset (z i) = 0 ∧ P15F.longEnergy E z = 0
+P15F.loss_div.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {h : ℝ}
+  {u v : I → ℝ} {y : D → ℝ} (z : I → P15F.Block) (hp : 0 < P15F.mass E h u v y) :
+  P15F.loss E z h u v y = |P15F.numerator E z h u v y - 3 / 4 * P15F.mass E h u v y| / P15F.mass E h u v y
+P15F.mass_bounds.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ} {h : ℝ}
+  {u v : I → ℝ} {y : D → ℝ} (fam : P15H.FourFamily E B) (hh : 32 * ↑B * h ^ 2 ≤ 1) (hq : P15F.lengthSq E u v y ≤ 1) :
+  P15F.rowCount E / 2 ≤ P15F.mass E h u v y ∧ P15F.mass E h u v y ≤ 2 * P15F.rowCount E
+P15F.no_bound.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] [Nonempty D] {E : D → Finset I}
+  {B : ℕ} {h c ε : ℝ} (fam : P15H.FourFamily E B) (no : P15H.failsFraction E ε) (z : I → P15F.Block) (hc : 0 < c)
+  (hcε : c ^ 2 ≤ ε / ↑B) (hh : 0 < h) (hs : 32 * ↑B * h ^ 2 ≤ 1) (hr : 12 * ↑B * h ≤ c) :
+  ∃ u v y, P15F.lengthSq E u v y = 1 ∧ P15F.threshold E c h ≤ P15F.loss E z h u v y
+P15F.path_constant (x : Bool) (t : List Bool) (h : P15F.pathCost x t < 1) :
+  P15F.digit x + P15F.ones t = (t.length + 1) * P15F.digit x
+P15F.path_nonneg (x : Bool) (t : List Bool) : 0 ≤ P15F.pathCost x t
+P15F.path_repeat (x : Bool) (n : ℕ) : P15F.pathCost x (List.replicate n x) = 0
+P15F.projection_energy.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (fam : P15H.FourFamily E B) (y : D → ℝ) : ∑ i ∈ P15H.used E, P15F.projection E y i ^ 2 ≤ 4 * ↑B * ∑ j, y j ^ 2
+P15F.realize.{u_1} {I : Type u_1} [DecidableEq I] (A : Finset I) (i : I) :
+  P15F.offset (P15F.choose A i) = 0 ∧ P15F.pair (P15F.choose A i) = 0 ∧ P15F.signed (P15F.choose A i) = P15H.signing A i
+P15F.residual_bound (w : Bool) {x : ℝ} (hx : |x| ≤ 1 / 2) : |P15F.residual w x| ≤ 3 / 4 * x ^ 2
+P15F.scaled_gradient.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] (E : D → Finset I)
+  (z : I → P15F.Block) (s : ℝ) :
+  have u := fun i => s * P15F.offset (z i);
+  have v := fun i => s * P15F.pair (z i);
+  have y := fun j => s * P15F.coordinate E z j;
+  P15F.lengthSq E u v y = s ^ 2 * P15F.energy4 E z ∧ P15F.slope E z u v y = s * P15F.energy4 E z
+P15F.scores_bound.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (fam : P15H.FourFamily E B) (h : ℝ) {u v : I → ℝ} {y : D → ℝ} (hq : P15F.lengthSq E u v y ≤ 1) :
+  ∑ i ∈ P15H.used E, P15F.scoresSq h (u i) (v i) (P15F.projection E y i) ≤ 8 * ↑B * h ^ 2
+P15F.scores_nonneg (h u v t : ℝ) : 0 ≤ P15F.scoresSq h u v t
+P15F.separation.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] [Nonempty D] {E : D → Finset I}
+  {B : ℕ} {h c : ℝ} (fam : P15H.FourFamily E B) (hh : 0 < h) (hr : 192 * ↑B * h < c) :
+  √(P15F.rowCount E) * P15F.budget E B h < P15F.threshold E c h
+P15F.signed_sum.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (h : P15H.FourFamily E B) (A : Finset I) (j : D) : ∑ i ∈ E j, P15H.signing A i = 2 * ↑(E j ∩ A).card - 4
+P15F.small_block.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  (fam : P15H.FourFamily E B) {h : ℝ} (hh : 32 * ↑B * h ^ 2 ≤ 1) {u v : I → ℝ} {y : D → ℝ}
+  (hq : P15F.lengthSq E u v y ≤ 1) {i : I} (hi : i ∈ P15H.used E) :
+  P15F.scoresSq h (u i) (v i) (P15F.projection E y i) ≤ 1 / 4
+P15F.small_scale.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  {h c : ℝ} (fam : P15H.FourFamily E B) (hc : c ≤ 1) (hh : 0 < h) (hr : 192 * ↑B * h < c) :
+  32 * ↑B * h ^ 2 ≤ 1 ∧ 12 * ↑B * h ≤ c
+P15F.small_scores {h u v t : ℝ} (hs : P15F.scoresSq h u v t ≤ 1 / 4) :
+  |h * (u + t)| ≤ 1 / 2 ∧ |h * (u - t)| ≤ 1 / 2 ∧ |h * (u + v)| ≤ 1 / 2 ∧ |h * (u - v)| ≤ 1 / 2
+P15F.taylor_bound.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I} {B : ℕ}
+  {h : ℝ} {u v : I → ℝ} {y : D → ℝ} (fam : P15H.FourFamily E B) (hh : 32 * ↑B * h ^ 2 ≤ 1) (z : I → P15F.Block)
+  (hq : P15F.lengthSq E u v y ≤ 1) :
+  |P15F.numerator E z h u v y - 3 / 4 * P15F.mass E h u v y - P15F.intercept E z - h * P15F.slope E z u v y| ≤
+    6 * ↑B * h ^ 2
+P15F.witness.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] {E : D → Finset I}
+  (z : I → P15F.Block) (hp : 0 < P15F.energy4 E z) (h : ℝ) :
+  ∃ u v y, P15F.lengthSq E u v y = 1 ∧ h * √(P15F.energy4 E z) ≤ |P15F.intercept E z + h * P15F.slope E z u v y|
+P15F.yes_bound.{u_1, u_2} {I : Type u_1} {D : Type u_2} [DecidableEq I] [Fintype D] [Nonempty D] {E : D → Finset I}
+  {B : ℕ} {h : ℝ} (fam : P15H.FourFamily E B) (yes : P15H.splitsAll E) (hs : 32 * ↑B * h ^ 2 ≤ 1) :
+  ∃ z, ∀ (u v : I → ℝ) (y : D → ℝ), P15F.lengthSq E u v y ≤ 1 → P15F.loss E z h u v y ≤ P15F.budget E B h
+P15F.difference_eq.{u_1} {H : Type u_1} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (z x : H) (p : ℝ) :
+  P15F.difference z x p = ‖z + (1 - p) • x‖ ^ 2 - ‖z + -p • x‖ ^ 2
+P15F.evaluation_eq.{u_1} {H : Type u_1} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (xs : List (ℝ × H))
+  (bs : List Bool) (y : H) : P15F.evaluation xs bs y = inner ℝ (P15F.accumulated xs bs) y
+P15F.greedy_energy.{u_1} {H : Type u_1} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (xs : List (ℝ × H))
+  (ok : ∀ t ∈ xs, 0 ≤ t.1 ∧ t.1 ≤ 1) (size : ∀ t ∈ xs, ‖t.2‖ ^ 2 ≤ 4 / 3) :
+  ‖P15F.accumulated xs (P15F.greedy 0 xs)‖ ^ 2 ≤ ↑(P15F.active xs) / 3
+P15F.greedy_length.{u_1} {H : Type u_1} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (z : H) (xs : List (ℝ × H)) :
+  (P15F.greedy z xs).length = xs.length
+P15F.greedy_query.{u_1} {H : Type u_1} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (xs : List (ℝ × H))
+  (ok : ∀ t ∈ xs, 0 ≤ t.1 ∧ t.1 ≤ 1) (size : ∀ t ∈ xs, ‖t.2‖ ^ 2 ≤ 4 / 3) (y : H) (hy : ‖y‖ ^ 2 ≤ Real.exp 1) {N Z : ℝ}
+  (hn : 0 < N) (hz : N / 2 ≤ Z) :
+  |P15F.evaluation xs (P15F.greedy 0 xs) y| / Z ≤ 2 * √(Real.exp 1 * ↑(P15F.active xs) / 3) / N
+P15F.greedy_step.{u_1} {H : Type u_1} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (z x : H) {p : ℝ} (hp : 0 ≤ p)
+  (hu : p ≤ 1) : ‖z + P15F.deltaBit p (P15F.roundUp z x p) • x‖ ^ 2 ≤ ‖z‖ ^ 2 + p * (1 - p) * ‖x‖ ^ 2
+P15F.greedy_variance.{u_1} {H : Type u_1} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (z : H) (xs : List (ℝ × H))
+  (ok : ∀ t ∈ xs, 0 ≤ t.1 ∧ t.1 ≤ 1) : ‖z + P15F.accumulated xs (P15F.greedy z xs)‖ ^ 2 ≤ ‖z‖ ^ 2 + P15F.variance xs
+P15F.increment.{u_1} {H : Type u_1} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (z x : H) (t : ℝ) :
+  ‖z + t • x‖ ^ 2 = ‖z‖ ^ 2 + 2 * t * inner ℝ z x + t ^ 2 * ‖x‖ ^ 2
+P15F.integral_down.{u_1} {H : Type u_1} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (z x : H) :
+  P15F.roundUp z x 0 = false
+P15F.variance_bound.{u_1} {H : Type u_1} [NormedAddCommGroup H] (xs : List (ℝ × H)) (ok : ∀ t ∈ xs, ‖t.2‖ ^ 2 ≤ 4 / 3) :
+  P15F.variance xs ≤ ↑(P15F.active xs) / 3
+'P15G.Clauses.assign_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.clause_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.count_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.false_lit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.key_denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.keys_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.length_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.sat_iff_sol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.sat_to_sol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.sol_to_sat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.supports_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.value_denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.var_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.Clauses.yes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.anchor_rem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.axis_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.axis_den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.axis_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.axis_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.axis_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.axis_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.cell_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.cell_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.exp_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.full_mask_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.incidence_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.incidence_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.incidence_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.incidence_yes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.item_rem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.item_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.restrict_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.scale_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.score_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.score_rem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.slack_le_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.slope_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.solvable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15G.total_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.column_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.count_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.delta_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.failed_delta_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.no_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.represent_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.restrict_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.split_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.unsplit_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.upper_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15H.yes_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.bank_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.excess_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.item_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.item_logit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.linear_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.logits_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.signed_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.vector_den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.vector_query' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15L.vector_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15Q.compact_queries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15Q.continuous_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15Q.delta_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15Q.delta_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15Q.minimizer_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15Q.optimum_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15Q.promise_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15Q.quantitative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15Q.worst_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.Z_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.Z_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.align_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.align_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.anchor_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.assignment_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.binary_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.budget_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.budget_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.cap_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.cap_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.coeff_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.col_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.compare_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.compare_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.cosh_nondec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.dc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.den_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.dir_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.dir_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.ds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.en_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.factor_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.factor_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.first_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.gap_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.groupZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.grouped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.half_sinh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.linear_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.linear_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.loss_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.match_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.match_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.match_major' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.match_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.matching_units' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.mirror_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.odd_rem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.phi_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.phi_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.phi_items' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.phi_sinh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.phi_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.point_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.positiveZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.prod_sinh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.pulse_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.pulse_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.pulse_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.ratio_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.ratio_le_K' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.ratio_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.ratio_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.reflected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.replace_den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.replace_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.residual_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.self_sinh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.shift_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.sinh_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.sinh_rem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.sinh_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.small_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.small_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.splitting_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.splitting_yes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.test_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.total_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.total_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.total_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15S.yes_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.accepted_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.column_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.cosh_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.den_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.error_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.excess_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.gridScale_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.grouped_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.max_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.rounded_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.rounding_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.slack_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.witness_score_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.witness_score_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15U.witness_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.acceptable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.allowed_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.axis_squared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.balance_of_axis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.balance_of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.bits_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.cut_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.den_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.dot_axis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.expanded_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.feasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.fits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.grouped_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.grouped_expanded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.key_squared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.num_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.num_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.output_minus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.output_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.output_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.partition_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.phi_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.phi_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.phi_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.rational_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.row_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.row_feasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.scalarKeys_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.scalarKeys_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.score_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.score_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.slack_axis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.slack_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.sum_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.sum_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.weighted_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.weighted_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.witness_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.witness_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.witness_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15X.words_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.assignment_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.block_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.block_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.block_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.block_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.charge_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.charge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.charge_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.count_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.exp_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.extract_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.four_assignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.four_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.four_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.four_yes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.gap_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.gradient_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.incidence_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.incidence_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.linear_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.long_assignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.long_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.long_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.long_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.long_offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.long_realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.long_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.long_yes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.loss_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.mass_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.no_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.path_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.path_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.path_repeat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.projection_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.scaled_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.scores_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.scores_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.signed_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.small_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.small_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.small_scores' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.taylor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.yes_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.difference_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.evaluation_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.greedy_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.greedy_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.greedy_query' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.greedy_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.greedy_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.integral_down' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P15F.variance_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

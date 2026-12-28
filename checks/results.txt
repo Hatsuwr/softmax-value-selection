@@ -1,0 +1,36 @@
+=== bounded-binary.py ===
+One-dimensional signed sums = 10000 numeric balanced queries = 4130
+Clause systems = 256, truth assignments = 2048
+Rational gap constants: dimensions = 256
+=== calibration.py ===
+Rational calibration comparisons: 30225
+At odds factor 9 the unchanged error is 1/2 and calibrated error is 2/5.
+=== critical-pairs.py ===
+Exact banks: 1925 {'conflict': 76, 'strict': 1754, 'zero': 95}
+Odds ratio 9: pair floor 1/5, unchanged and optimal bank error 1/4.
+=== finite-lists.py ===
+7840 signed scalar cells, 20 shift cases, 5 exact table rows and 72 six-coordinate conflicts
+=== fixed-alphabets.py ===
+reduction tests 65536 one-set assignments, 59049 five-item states
+common originals 1259 reduced fractions, 664640 full assignments
+rational kernel tests 25 banks
+=== fixed-keys.py ===
+Signed coefficient endpoints, rational cross distances = 28742 clause truth tests = 208
+Exact full-mask exposure checks on conflicting incidences = 210
+Certified rational splits for mask sizes 2 through 128 = 1651
+=== imbalance.py ===
+upper-bound tests 23040 lower-bound witnesses 9600 final rounded states 2028
+=== scalar-rounding.py ===
+Radius and bank combinations 10 queries 2500
+Unsplittable example with balanced anchors and opposite partners 160 sign and radius tests
+Scalar upper and reflected lower tests 2160
+Distinct dyadic bank controls 16
+=== splitting-gap.py ===
+Four-set systems 35 infeasible 9 signings 1376
+Gap arithmetic checked at fixed and growing radii
+=== tensor.py ===
+Rational rounding cases including zero keys: 2501
+Radius and hardness threshold comparisons: 81
+=== visibility.py ===
+780 quarter-grid banks, full, prefix and arbitrary visibility
+All checks passed.

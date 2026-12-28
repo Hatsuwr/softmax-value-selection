@@ -1,0 +1,17 @@
+{
+  "manuscript": "Choosing decoded values for softmax attention",
+  "author": "David LaPierre",
+  "revision": "2026-12-28",
+  "source": "paper/v1/main.tex",
+  "tex_sha256": "373506293bb5b04a6cd59891f92a067e911de2b0bdac244fc9c79053bfead7d5",
+  "pdf_sha256": "1d50e354532958891512ab630279e3ab1cb970c9d210975b6babf4426104f739",
+  "source_date_epoch": 1798416000,
+  "verification": "VERIFICATION_STATUS.md",
+  "contributions": "PROVENANCE.md",
+  "related_manuscripts": [
+    "Error certificates for kernel summaries and quantized attention caches",
+    "Sharp dimension bounds for continuous and linear softmax attention sketches"
+  ],
+  "overview": "https://github.com/Hatsuwr/approximation-and-recovery",
+  "release": "https://github.com/Hatsuwr/softmax-value-selection/releases/tag/v1.0.0"
+}

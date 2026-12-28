@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript and the version of the checks used."
+title: "Choosing decoded values for softmax attention"
+type: software
+authors:
+  - family-names: "LaPierre"
+    given-names: "David"
+    orcid: "https://orcid.org/0009-0008-7307-922X"
+version: "1.0.0"
+repository-code: "https://github.com/Hatsuwr/softmax-value-selection"
+url: "https://github.com/Hatsuwr/softmax-value-selection/releases/tag/v1.0.0"
+license: MIT
+preferred-citation:
+  type: report
+  version: "1.0.0"
+  url: "https://github.com/Hatsuwr/softmax-value-selection/releases/tag/v1.0.0"
+  title: "Choosing decoded values for softmax attention"
+  authors:
+    - family-names: "LaPierre"
+      given-names: "David"
+      orcid: "https://orcid.org/0009-0008-7307-922X"
+  year: 2026
+  license: CC-BY-4.0

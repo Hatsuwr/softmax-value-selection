@@ -1,0 +1,56 @@
+name: Verify the proofs and examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LEAN_NUM_THREADS: "2"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Check out this revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the release inventory
+        run: python3 -I -B -S verify.py
+      - name: Run independent arithmetic checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B -S checks/calibration.py
+          python3 -I -B -S checks/critical-pairs.py
+          python3 -I -B -S checks/fixed-alphabets.py
+          python3 -I -B -S checks/splitting-gap.py
+          python3 -I -B -S checks/tensor.py
+          python3 -I -B -S checks/visibility.py
+      - name: Install the pinned Lean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/lean-4.37.1-linux.tar.zst"
+          curl --fail --location --retry 3 \
+            https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst \
+            --output "$archive"
+          echo "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  $archive" | sha256sum --check -
+          tar --zstd --extract --file "$archive" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"
+      - name: Rebuild Lean and compare types and axiom reports
+        run: bash verification/check.sh
+      - name: Retain proof logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proof-${{ github.sha }}
+          path: build-logs/
+          if-no-files-found: ignore
+          retention-days: 30

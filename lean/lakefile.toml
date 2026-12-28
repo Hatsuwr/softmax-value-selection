@@ -1,0 +1,35 @@
+name = "paper15proofs"
+defaultTargets = ["Paper15Check"]
+moreLeanArgs = ["-s65536"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
+
+[[lean_lib]]
+name = "P15F"
+
+[[lean_lib]]
+name = "P15G"
+
+[[lean_lib]]
+name = "P15H"
+
+[[lean_lib]]
+name = "P15L"
+
+[[lean_lib]]
+name = "P15Q"
+
+[[lean_lib]]
+name = "P15S"
+
+[[lean_lib]]
+name = "P15U"
+
+[[lean_lib]]
+name = "P15X"
+
+[[lean_lib]]
+name = "Paper15Check"
